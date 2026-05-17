@@ -1,0 +1,642 @@
+<!-- 
+    AUDIO EFFECTS ENCYCLOPEDIA (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="mdb-encyclopedia">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #mdb-encyclopedia {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #mdb-encyclopedia * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #mdb-encyclopedia h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        #mdb-encyclopedia .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #mdb-encyclopedia input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #mdb-encyclopedia input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #mdb-encyclopedia select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #mdb-encyclopedia select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #mdb-encyclopedia .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #mdb-encyclopedia .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Scrollbar styling for results */
+        #mdb-encyclopedia .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #mdb-encyclopedia .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #mdb-encyclopedia .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #mdb-encyclopedia .plugin-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #mdb-encyclopedia .plugin-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        #mdb-encyclopedia .p-cat {
+            font-size: 0.7rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 2px 6px;
+            width: fit-content;
+        }
+
+        #mdb-encyclopedia .p-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-color);
+        }
+
+        #mdb-encyclopedia .p-dev {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        #mdb-encyclopedia .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #mdb-encyclopedia .search-interface {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <h2>Plugin Encyclopedia</h2>
+
+    <div class="search-interface">
+        <input type="text" id="mdb-search-input" placeholder="Search by Name or Developer (e.g., 'FabFilter', '1176')..." onkeyup="filterPlugins()">
+        <select id="mdb-cat-select" onchange="filterPlugins()">
+            <option value="All">All Categories</option>
+            <option value="Compressor">Compressor</option>
+            <option value="Equalizer">Equalizer (EQ)</option>
+            <option value="Reverb">Reverb</option>
+            <option value="Delay">Delay</option>
+            <option value="Saturation">Saturation & Distortion</option>
+            <option value="Channel Strip">Channel Strip</option>
+            <option value="Limiter">Limiter</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="mdb-count-display">Loading Database...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="mdb-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Data parsed from PluginList.txt
+        const pluginDatabase = [
+            // COMPRESSORS
+            {c:"Compressor", d:"Universal Audio", n:"UAD 1176 Classic FET Compressor"},
+            {c:"Compressor", d:"Universal Audio", n:"Teletronix LA-2A Leveler Collection"},
+            {c:"Compressor", d:"Universal Audio", n:"Fairchild Tube Limiter Collection"},
+            {c:"Compressor", d:"Universal Audio", n:"API 2500 Bus Compressor"},
+            {c:"Compressor", d:"Universal Audio", n:"Capitol Mastering Compressor"},
+            {c:"Compressor", d:"Solid State Logic", n:"SSL Native Bus Compressor 2"},
+            {c:"Compressor", d:"Solid State Logic", n:"SSL 4K B"},
+            {c:"Compressor", d:"Solid State Logic", n:"SSL G-Master Buss Compressor"},
+            {c:"Compressor", d:"Solid State Logic", n:"SSL Native X-Comp"},
+            {c:"Compressor", d:"FabFilter", n:"Pro-C 2"},
+            {c:"Compressor", d:"Brainworx", n:"bx_townhouse Buss Compressor"},
+            {c:"Compressor", d:"Brainworx", n:"bx_opto"},
+            {c:"Compressor", d:"Brainworx", n:"bx_clipper"},
+            {c:"Compressor", d:"Brainworx", n:"bx_masterdesk"},
+            {c:"Compressor", d:"Brainworx", n:"bx_console SSL 4000 E"},
+            {c:"Compressor", d:"Brainworx", n:"bx_console N"},
+            {c:"Compressor", d:"Softube", n:"Tube-Tech CL 1B Mk II"},
+            {c:"Compressor", d:"Softube", n:"Chandler Limited Germanium Compressor"},
+            {c:"Compressor", d:"Softube", n:"Weiss DS1-MK3"},
+            {c:"Compressor", d:"Softube", n:"Drawmer 1973 Multi-Band Compressor"},
+            {c:"Compressor", d:"Softube", n:"Summit Audio TLA-100A"},
+            {c:"Compressor", d:"Plugin Alliance", n:"Shadow Hills Mastering Compressor"},
+            {c:"Compressor", d:"Plugin Alliance", n:"Elysia Alpha Compressor V2"},
+            {c:"Compressor", d:"Plugin Alliance", n:"NEOLD U2A"},
+            {c:"Compressor", d:"Plugin Alliance", n:"Lindell Audio 254E"},
+            {c:"Compressor", d:"Plugin Alliance", n:"Unfiltered Audio Zip"},
+            {c:"Compressor", d:"Plugin Alliance", n:"SPL Iron"},
+            {c:"Compressor", d:"Plugin Alliance", n:"ACME Audio Opticom XLA-3"},
+            {c:"Compressor", d:"Plugin Alliance", n:"Purple Audio MC77"},
+            {c:"Compressor", d:"Waves", n:"CLA-2A Compressor / Limiter"},
+            {c:"Compressor", d:"Waves", n:"CLA-76 Compressor / Limiter"},
+            {c:"Compressor", d:"Waves", n:"SSL G-Master Buss Compressor"},
+            {c:"Compressor", d:"Waves", n:"API 2500"},
+            {c:"Compressor", d:"Waves", n:"PuigChild Compressor"},
+            {c:"Compressor", d:"Waves", n:"Abbey Road RS124 Compressor"},
+            {c:"Compressor", d:"Waves", n:"C6 Multiband Compressor"},
+            {c:"Compressor", d:"Slate Digital", n:"FG-Stress"},
+            {c:"Compressor", d:"Slate Digital", n:"Virtual Buss Compressors"},
+            {c:"Compressor", d:"McDSP", n:"6030 Ultimate Compressor"},
+            {c:"Compressor", d:"McDSP", n:"4040 Retro Limiter"},
+            {c:"Compressor", d:"McDSP", n:"ML4000 Mastering Limiter"},
+            {c:"Compressor", d:"MeldaProduction", n:"MCompressor"},
+            {c:"Compressor", d:"MeldaProduction", n:"MModernCompressor"},
+            {c:"Compressor", d:"MeldaProduction", n:"MTurboCompressor"},
+            {c:"Compressor", d:"MeldaProduction", n:"MMultibandDynamics"},
+            {c:"Compressor", d:"Klanghelm", n:"MJUC"},
+            {c:"Compressor", d:"Klanghelm", n:"DC8C"},
+            {c:"Compressor", d:"Tokyo Dawn Labs", n:"TDR Kotelnikov (GE)"},
+            {c:"Compressor", d:"Tokyo Dawn Labs", n:"TDR Molot GE"},
+            {c:"Compressor", d:"Kush Audio", n:"UBK-1"},
+            {c:"Compressor", d:"Kush Audio", n:"Silika"},
+            {c:"Compressor", d:"Kush Audio", n:"Novatron"},
+            {c:"Compressor", d:"Pulsar Audio", n:"Mu"},
+            {c:"Compressor", d:"Pulsar Audio", n:"1178"},
+            {c:"Compressor", d:"Sonnox", n:"Oxford Dynamics"},
+            {c:"Compressor", d:"Soundtoys", n:"Devil-Loc Deluxe"},
+            {c:"Compressor", d:"PSP Audioware", n:"PSP OldTimer"},
+            {c:"Compressor", d:"PSP Audioware", n:"PSP Fetpressor"},
+            {c:"Compressor", d:"PSP Audioware", n:"PSP BussPressor"},
+            {c:"Compressor", d:"Arturia", n:"Comp TUBE-STA"},
+            {c:"Compressor", d:"Arturia", n:"Comp VCA-65"},
+            {c:"Compressor", d:"Arturia", n:"Comp FET-76"},
+            {c:"Compressor", d:"Baby Audio", n:"I Heart NY 2"},
+            {c:"Compressor", d:"Baby Audio", n:"IHNY-2"},
+            {c:"Compressor", d:"Aberrant DSP", n:"Shapeshifter"},
+            {c:"Compressor", d:"Audio Damage", n:"Rough Rider 3"},
+            {c:"Compressor", d:"Black Rooster Audio", n:"VLA-2A"},
+            {c:"Compressor", d:"Black Rooster Audio", n:"VLA-3A"},
+            {c:"Compressor", d:"Black Rooster Audio", n:"VLA-FET"},
+            {c:"Compressor", d:"Boz Digital Labs", n:"Manic Compressor"},
+            {c:"Compressor", d:"Boz Digital Labs", n:"The Wall"},
+            {c:"Compressor", d:"Tone Empire", n:"Loc-Ness"},
+            {c:"Compressor", d:"Tone Empire", n:"OptoRED"},
+            {c:"Compressor", d:"United Plugins", n:"Royal Compressor"},
+            {c:"Compressor", d:"United Plugins", n:"FirePresser"},
+
+            // EQ
+            {c:"Equalizer", d:"FabFilter", n:"Pro-Q 3"},
+            {c:"Equalizer", d:"FabFilter", n:"Pro-Q 4 (Upgrade Path)"},
+            {c:"Equalizer", d:"Waves", n:"Curves AQ"},
+            {c:"Equalizer", d:"Waves", n:"Curves Equator"},
+            {c:"Equalizer", d:"Waves", n:"Scheps 73"},
+            {c:"Equalizer", d:"Waves", n:"SSL G-Equalizer"},
+            {c:"Equalizer", d:"Waves", n:"API 550"},
+            {c:"Equalizer", d:"Waves", n:"PuigTec EQs"},
+            {c:"Equalizer", d:"Waves", n:"F6 Floating-Band Dynamic EQ"},
+            {c:"Equalizer", d:"Waves", n:"H-EQ Hybrid Equalizer"},
+            {c:"Equalizer", d:"Waves", n:"Q10 Equalizer"},
+            {c:"Equalizer", d:"Waves", n:"Renaissance EQ"},
+            {c:"Equalizer", d:"Universal Audio", n:"Manley Massive Passive EQ"},
+            {c:"Equalizer", d:"Universal Audio", n:"Pultec Passive EQ Collection"},
+            {c:"Equalizer", d:"Universal Audio", n:"API 500 Series EQ Collection"},
+            {c:"Equalizer", d:"Universal Audio", n:"Neve 1073 Preamp & EQ"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"Maag Audio EQ4"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"Bettermaker EQ232D"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"bx_2098 EQ"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"bx_panEQ"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"bx_dynEQ V2"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"bx_hybrid V2"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"Lindell Audio TE-100"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"SPL PQ"},
+            {c:"Equalizer", d:"Plugin Alliance", n:"TOMO Audiolabs Lisa"},
+            {c:"Equalizer", d:"Tokyo Dawn Labs", n:"TDR Nova GE"},
+            {c:"Equalizer", d:"Tokyo Dawn Labs", n:"TDR SlickEQ M"},
+            {c:"Equalizer", d:"Tokyo Dawn Labs", n:"TDR VOS SlickEQ GE"},
+            {c:"Equalizer", d:"Sonnox", n:"Oxford EQ"},
+            {c:"Equalizer", d:"Sonnox", n:"Oxford Dynamic EQ"},
+            {c:"Equalizer", d:"Eventide", n:"SplitEQ"},
+            {c:"Equalizer", d:"Eventide", n:"DeBoom"},
+            {c:"Equalizer", d:"Eventide", n:"Sheen Machine"},
+            {c:"Equalizer", d:"Sonible", n:"smart:EQ 4"},
+            {c:"Equalizer", d:"Sonible", n:"learn:EQ"},
+            {c:"Equalizer", d:"MeldaProduction", n:"MAutoDynamicEQ"},
+            {c:"Equalizer", d:"MeldaProduction", n:"MEqualizer"},
+            {c:"Equalizer", d:"MeldaProduction", n:"MFreeformEqualizer"},
+            {c:"Equalizer", d:"Three-Body Technology", n:"SpecCraft"},
+            {c:"Equalizer", d:"Three-Body Technology", n:"Kirchhoff-EQ"},
+            {c:"Equalizer", d:"Minimal Audio", n:"Morph EQ"},
+            {c:"Equalizer", d:"Softube", n:"Tube-Tech PE 1C"},
+            {c:"Equalizer", d:"Softube", n:"Trident A-Range"},
+            {c:"Equalizer", d:"Softube", n:"Weiss EQ1"},
+            {c:"Equalizer", d:"Soundtoys", n:"Sie-Q"},
+            {c:"Equalizer", d:"Arturia", n:"EQ SITRAL-295"},
+            {c:"Equalizer", d:"Arturia", n:"EQ 1973"},
+            {c:"Equalizer", d:"Arturia", n:"EQ 81"},
+            {c:"Equalizer", d:"Slate Digital", n:"Infinity EQ"},
+            {c:"Equalizer", d:"Baby Audio", n:"Smooth Operator Pro"},
+            {c:"Equalizer", d:"Heritage Audio", n:"LANG PEQ-2"},
+            {c:"Equalizer", d:"Pulsar Audio", n:"W495"},
+            {c:"Equalizer", d:"Pulsar Audio", n:"Massive"},
+            {c:"Equalizer", d:"Antares", n:"Auto-Tune Vocal EQ"},
+            {c:"Equalizer", d:"Scaler Music", n:"Scaler EQ"},
+            {c:"Equalizer", d:"Safari Pedals", n:"Falcon Air EQ"},
+            {c:"Equalizer", d:"Stagecraft Software", n:"Parity EQ"},
+            {c:"Equalizer", d:"McDSP", n:"FilterBank"},
+            {c:"Equalizer", d:"McDSP", n:"AE600 Active EQ"},
+            {c:"Equalizer", d:"AudioThing", n:"Blindfold EQ"},
+            {c:"Equalizer", d:"Kuve Audio", n:"Warmy EP1A Tube EQ"},
+            {c:"Equalizer", d:"112dB", n:"Redline Equalizer"},
+
+            // REVERB
+            {c:"Reverb", d:"FabFilter", n:"Pro-R 2"},
+            {c:"Reverb", d:"Valhalla DSP", n:"ValhallaVintageVerb"},
+            {c:"Reverb", d:"Valhalla DSP", n:"ValhallaRoom"},
+            {c:"Reverb", d:"Relab Development", n:"LX480 Complete"},
+            {c:"Reverb", d:"Relab Development", n:"LX480 Essentials"},
+            {c:"Reverb", d:"Relab Development", n:"Sonsig Rev-A"},
+            {c:"Reverb", d:"LiquidSonics", n:"Seventh Heaven"},
+            {c:"Reverb", d:"LiquidSonics", n:"Cinematic Rooms"},
+            {c:"Reverb", d:"LiquidSonics", n:"Tai Chi"},
+            {c:"Reverb", d:"Eventide", n:"Blackhole"},
+            {c:"Reverb", d:"Eventide", n:"SP2016 Reverb"},
+            {c:"Reverb", d:"Eventide", n:"ShimmerVerb"},
+            {c:"Reverb", d:"Eventide", n:"Spring"},
+            {c:"Reverb", d:"Eventide", n:"MangledVerb"},
+            {c:"Reverb", d:"Eventide", n:"Tverb"},
+            {c:"Reverb", d:"Soundtoys", n:"SuperPlate"},
+            {c:"Reverb", d:"Soundtoys", n:"Little Plate"},
+            {c:"Reverb", d:"AudioEase", n:"Altiverb 7"},
+            {c:"Reverb", d:"Sonnox", n:"Oxford Reverb"},
+            {c:"Reverb", d:"iZotope", n:"Neoverb"},
+            {c:"Reverb", d:"iZotope", n:"Stratus 3D"},
+            {c:"Reverb", d:"iZotope", n:"Symphony 3D"},
+            {c:"Reverb", d:"Waves", n:"H-Reverb"},
+            {c:"Reverb", d:"Waves", n:"Renaissance Reverb"},
+            {c:"Reverb", d:"Waves", n:"Abbey Road Plates"},
+            {c:"Reverb", d:"Waves", n:"Abbey Road Chambers"},
+            {c:"Reverb", d:"Waves", n:"IR1 Convolution Reverb"},
+            {c:"Reverb", d:"Waves", n:"Manny Marroquin Reverb"},
+            {c:"Reverb", d:"Softube", n:"TSAR-1 Reverb"},
+            {c:"Reverb", d:"Softube", n:"Spring Reverb"},
+            {c:"Reverb", d:"Arturia", n:"Rev PLATE-140"},
+            {c:"Reverb", d:"Arturia", n:"Rev INTENSITY"},
+            {c:"Reverb", d:"Arturia", n:"Rev SPRING-636"},
+            {c:"Reverb", d:"Native Instruments", n:"Raum"},
+            {c:"Reverb", d:"Baby Audio", n:"Crystalline"},
+            {c:"Reverb", d:"Baby Audio", n:"Spaced Out"},
+            {c:"Reverb", d:"United Plugins", n:"MorphVerb"},
+            {c:"Reverb", d:"United Plugins", n:"Hyperspace"},
+            {c:"Reverb", d:"Pulsar Audio", n:"Primavera"},
+            {c:"Reverb", d:"MeldaProduction", n:"MTurboReverb"},
+            {c:"Reverb", d:"MeldaProduction", n:"MReverbMB"},
+            {c:"Reverb", d:"MeldaProduction", n:"MConvolutionMB"},
+            {c:"Reverb", d:"Brainworx", n:"bx_rooMS"},
+            {c:"Reverb", d:"Minimal Audio", n:"Swarm Reverb"},
+            {c:"Reverb", d:"AudioThing", n:"Fog Convolver 2"},
+            {c:"Reverb", d:"AudioThing", n:"Springs"},
+            {c:"Reverb", d:"Audiority", n:"GrainSpace"},
+            {c:"Reverb", d:"Audiority", n:"Xenoverb"},
+            {c:"Reverb", d:"Wave Alchemy", n:"Dawn"},
+            {c:"Reverb", d:"Wave Alchemy", n:"Glow"},
+            {c:"Reverb", d:"Thenatan", n:"DramaGhost"},
+            {c:"Reverb", d:"Klevgrand", n:"Kleverb"},
+            {c:"Reverb", d:"Klevgrand", n:"Rum"},
+            {c:"Reverb", d:"Unfiltered Audio", n:"Tails"},
+            {c:"Reverb", d:"2CAudio", n:"Aether"},
+            {c:"Reverb", d:"2CAudio", n:"Breeze 2"},
+
+            // DELAY
+            {c:"Delay", d:"Soundtoys", n:"EchoBoy"},
+            {c:"Delay", d:"Soundtoys", n:"EchoBoy Jr."},
+            {c:"Delay", d:"Soundtoys", n:"PrimalTap"},
+            {c:"Delay", d:"Soundtoys", n:"Crystallizer"},
+            {c:"Delay", d:"FabFilter", n:"Timeless 3"},
+            {c:"Delay", d:"Waves", n:"H-Delay Hybrid Delay"},
+            {c:"Delay", d:"Waves", n:"SuperTap"},
+            {c:"Delay", d:"Waves", n:"Manny Marroquin Delay"},
+            {c:"Delay", d:"Waves", n:"Abbey Road Tape Echoes"},
+            {c:"Delay", d:"Eventide", n:"H3000 Band Delays Mk II"},
+            {c:"Delay", d:"Eventide", n:"Ultratap"},
+            {c:"Delay", d:"Valhalla DSP", n:"ValhallaDelay"},
+            {c:"Delay", d:"Native Instruments", n:"Replika XT"},
+            {c:"Delay", d:"Arturia", n:"Delay TAPE-201"},
+            {c:"Delay", d:"Arturia", n:"Delay MEMORY-BRIGADE"},
+            {c:"Delay", d:"Arturia", n:"Delay ETERNITY"},
+            {c:"Delay", d:"Softube", n:"Tube-Tech Delay"},
+            {c:"Delay", d:"Softube", n:"Fix Flanger and Doubler"},
+            {c:"Delay", d:"Slate Digital", n:"Repeater"},
+            {c:"Delay", d:"D16 Group", n:"Repeater"},
+            {c:"Delay", d:"D16 Group", n:"Sigmund"},
+            {c:"Delay", d:"Minimal Audio", n:"Cluster Delay"},
+            {c:"Delay", d:"Baby Audio", n:"Comeback Kid"},
+            {c:"Delay", d:"United Plugins", n:"Mirror"},
+            {c:"Delay", d:"MeldaProduction", n:"MTurboDelay"},
+            {c:"Delay", d:"MeldaProduction", n:"MDelayMB"},
+            {c:"Delay", d:"SSL", n:"SSL Native X-Echo"},
+            {c:"Delay", d:"Process Audio", n:"Ripple"},
+            {c:"Delay", d:"UJAM", n:"UFX DELAY"},
+            {c:"Delay", d:"Sonic Charge", n:"Echobode"},
+            {c:"Delay", d:"Sonic Charge", n:"Permut8"},
+            {c:"Delay", d:"Audiority", n:"Deleight"},
+            {c:"Delay", d:"Audiority", n:"Tube Modulator"},
+            {c:"Delay", d:"Blue Cat Audio", n:"Blue Cat's Late Replies"},
+            {c:"Delay", d:"Surreal Machines", n:"Diffuse"},
+            {c:"Delay", d:"Surreal Machines", n:"Modnetic"},
+            {c:"Delay", d:"Klevgrand", n:"Modley"},
+            {c:"Delay", d:"TAL", n:"TAL-Dub-X"},
+            {c:"Delay", d:"TAL", n:"TAL-Dub-3"},
+            {c:"Delay", d:"Sinevibes", n:"Dispersion"},
+            {c:"Delay", d:"AIR Music Technology", n:"Tape Double Track"},
+            {c:"Delay", d:"PSP Audioware", n:"PSP 608MD"},
+            {c:"Delay", d:"PSP Audioware", n:"PSP 85"},
+            {c:"Delay", d:"PSP Audioware", n:"PSP StompDelay"},
+            {c:"Delay", d:"Unfiltered Audio", n:"Sandman Pro"},
+            {c:"Delay", d:"Unfiltered Audio", n:"Instant Delay"},
+            {c:"Delay", d:"Applied Acoustics Systems (AAS)", n:"Objeq Delay"},
+
+            // SATURATION & DISTORTION
+            {c:"Saturation", d:"Soundtoys", n:"Decapitator"},
+            {c:"Saturation", d:"Soundtoys", n:"Radiator"},
+            {c:"Saturation", d:"Soundtoys", n:"Devil-Loc"},
+            {c:"Saturation", d:"FabFilter", n:"Saturn 2"},
+            {c:"Saturation", d:"XLN Audio", n:"RC-20 Retro Color"},
+            {c:"Saturation", d:"Brainworx", n:"bx_saturator V2"},
+            {c:"Saturation", d:"Brainworx", n:"Black Box Analog Design HG-2"},
+            {c:"Saturation", d:"Brainworx", n:"Black Box Analog Design HG-2MS"},
+            {c:"Saturation", d:"Brainworx", n:"Vertigo VSM-3"},
+            {c:"Saturation", d:"Brainworx", n:"Elysia Karacter"},
+            {c:"Saturation", d:"Brainworx", n:"SPL TwinTube"},
+            {c:"Saturation", d:"Softube", n:"Saturation Knob"},
+            {c:"Saturation", d:"Softube", n:"Harmonics Analog Saturation Processor"},
+            {c:"Saturation", d:"Softube", n:"Tape"},
+            {c:"Saturation", d:"Softube", n:"Dirty Tape"},
+            {c:"Saturation", d:"Waves", n:"Abbey Road Saturator"},
+            {c:"Saturation", d:"Waves", n:"J37 Tape"},
+            {c:"Saturation", d:"Waves", n:"Kramer Master Tape"},
+            {c:"Saturation", d:"Waves", n:"Berzerk Distortion"},
+            {c:"Saturation", d:"Waves", n:"MDMX Distortion Modules"},
+            {c:"Saturation", d:"Waves", n:"BB Tubes"},
+            {c:"Saturation", d:"iZotope", n:"Trash 2 (Classic)"},
+            {c:"Saturation", d:"iZotope", n:"Neutron Exciter"},
+            {c:"Saturation", d:"iZotope", n:"Plasma"},
+            {c:"Saturation", d:"United Plugins", n:"WideFire"},
+            {c:"Saturation", d:"United Plugins", n:"DarkFire"},
+            {c:"Saturation", d:"United Plugins", n:"Plamen"},
+            {c:"Saturation", d:"Newfangled Audio", n:"Saturate"},
+            {c:"Saturation", d:"Newfangled Audio", n:"Invigorate"},
+            {c:"Saturation", d:"MeldaProduction", n:"MPolySaturator"},
+            {c:"Saturation", d:"MeldaProduction", n:"MSaturatorMB"},
+            {c:"Saturation", d:"Klevgrand", n:"REAMP"},
+            {c:"Saturation", d:"Klevgrand", n:"DAW LP"},
+            {c:"Saturation", d:"Klevgrand", n:"FreeAMP"},
+            {c:"Saturation", d:"AudioThing", n:"Megaphone"},
+            {c:"Saturation", d:"AudioThing", n:"Reels"},
+            {c:"Saturation", d:"AudioThing", n:"Wires"},
+            {c:"Saturation", d:"Antares", n:"Warm"},
+            {c:"Saturation", d:"Slate Digital", n:"Virtual Tape Machines"},
+            {c:"Saturation", d:"Slate Digital", n:"Virtual Tube Collection"},
+            {c:"Saturation", d:"Moog", n:"Moogerfooger MF-109S Saturator"},
+            {c:"Saturation", d:"Solid State Logic", n:"SSL Native X-Saturator"},
+            {c:"Saturation", d:"Solid State Logic", n:"SSL Fusion Vintage Drive"},
+            {c:"Saturation", d:"Solid State Logic", n:"SSL Fusion Transformer"},
+            {c:"Saturation", d:"PSP Audioware", n:"PSP Saturator"},
+            {c:"Saturation", d:"PSP Audioware", n:"PSP VintageWarmer2"},
+            {c:"Saturation", d:"Singomakers", n:"Phat Booster"},
+            {c:"Saturation", d:"Plugin Alliance", n:"Looptrotter SA2RATE 2"},
+            {c:"Saturation", d:"Plugin Alliance", n:"Maor Appelbaum Mastering & Hendyamps THE OVEN"},
+            {c:"Saturation", d:"Plugin Alliance", n:"NEOLD BIG AL"},
+            {c:"Saturation", d:"Denise Audio", n:"Bad Tape 2"},
+            {c:"Saturation", d:"Denise Audio", n:"God Mode"},
+            {c:"Saturation", d:"Sinevibes", n:"Stator"},
+            {c:"Saturation", d:"Karanyi Sounds", n:"Technocolor"},
+            {c:"Saturation", d:"MIA Laboratories", n:"MIA Thin"},
+            {c:"Saturation", d:"MIA Laboratories", n:"MIA Muscle"},
+            {c:"Saturation", d:"Process Audio", n:"Spicerack"},
+            {c:"Saturation", d:"Mellowmuse", n:"SATV Saturator"},
+            {c:"Saturation", d:"Black Salt Audio", n:"Escalator"},
+            {c:"Saturation", d:"Shattered Glass Audio", n:"SGA1566"},
+
+            // CHANNEL STRIP
+            {c:"Channel Strip", d:"Solid State Logic", n:"SSL Native Channel Strip 2"},
+            {c:"Channel Strip", d:"Solid State Logic", n:"SSL 4000 E Channel Strip"},
+            {c:"Channel Strip", d:"Solid State Logic", n:"SSL 9000 J"},
+            {c:"Channel Strip", d:"Solid State Logic", n:"SSL Native Drumstrip"},
+            {c:"Channel Strip", d:"Solid State Logic", n:"SSL XL 9000 K-Series"},
+            {c:"Channel Strip", d:"Universal Audio", n:"API Vision Channel Strip"},
+            {c:"Channel Strip", d:"Universal Audio", n:"Manley VOXBOX Channel Strip"},
+            {c:"Channel Strip", d:"Universal Audio", n:"Avalon VT-737 Tube Channel Strip"},
+            {c:"Channel Strip", d:"Universal Audio", n:"Century Tube Channel Strip"},
+            {c:"Channel Strip", d:"Universal Audio", n:"CS-1 Channel Strip"},
+            {c:"Channel Strip", d:"Universal Audio", n:"LA-6176 Signature Channel Strip"},
+            {c:"Channel Strip", d:"Brainworx", n:"bx_console SSL 4000 E"},
+            {c:"Channel Strip", d:"Brainworx", n:"bx_console SSL 4000 G"},
+            {c:"Channel Strip", d:"Brainworx", n:"bx_console SSL 9000 J"},
+            {c:"Channel Strip", d:"Brainworx", n:"bx_console N"},
+            {c:"Channel Strip", d:"Brainworx", n:"bx_console AMEK 9099"},
+            {c:"Channel Strip", d:"Brainworx", n:"bx_console Focusrite SC"},
+            {c:"Channel Strip", d:"Waves", n:"Scheps Omni Channel 2"},
+            {c:"Channel Strip", d:"Waves", n:"SSL E-Channel"},
+            {c:"Channel Strip", d:"Waves", n:"SSL G-Channel"},
+            {c:"Channel Strip", d:"Waves", n:"EMI TG12345 Channel Strip"},
+            {c:"Channel Strip", d:"Waves", n:"Magma Tube Channel Strip"},
+            {c:"Channel Strip", d:"Waves", n:"CLA MixHub"},
+            {c:"Channel Strip", d:"iZotope", n:"Neutron 5"},
+            {c:"Channel Strip", d:"iZotope", n:"Nectar 3 Plus"},
+            {c:"Channel Strip", d:"Softube", n:"Console 1"},
+            {c:"Channel Strip", d:"Softube", n:"American Class A"},
+            {c:"Channel Strip", d:"Softube", n:"British Class A"},
+            {c:"Channel Strip", d:"Softube", n:"Chandler Limited Zener-Bender"},
+            {c:"Channel Strip", d:"Softube", n:"Summit Audio Grand Channel"},
+            {c:"Channel Strip", d:"Plugin Alliance", n:"Lindell Audio 50 Series"},
+            {c:"Channel Strip", d:"Plugin Alliance", n:"Lindell Audio 80 Series"},
+            {c:"Channel Strip", d:"Plugin Alliance", n:"Lindell Audio ChannelX"},
+            {c:"Channel Strip", d:"Plugin Alliance", n:"Swivel Audio Hitstrip"},
+            {c:"Channel Strip", d:"Slate Digital", n:"Virtual Mix Rack (VMR)"},
+            {c:"Channel Strip", d:"Slate Digital", n:"Virtual Console Collection"},
+            {c:"Channel Strip", d:"Harrison Consoles", n:"MPC Channel Strip"},
+            {c:"Channel Strip", d:"Harrison Consoles", n:"32C Channel"},
+            {c:"Channel Strip", d:"McDSP", n:"6060 Ultimate Module Collection"},
+            {c:"Channel Strip", d:"McDSP", n:"Channel G"},
+            {c:"Channel Strip", d:"Tone Empire", n:"Goliath V2"},
+            {c:"Channel Strip", d:"Tone Empire", n:"La Crème 3"},
+            {c:"Channel Strip", d:"BeatSkillz", n:"SLAM2"},
+            {c:"Channel Strip", d:"MeldaProduction", n:"MDrumStrip"},
+            {c:"Channel Strip", d:"Heritage Audio", n:"BritStrip"},
+            {c:"Channel Strip", d:"Kiive Audio", n:"FilkChannel Strip MK2"},
+            {c:"Channel Strip", d:"Kiive Audio", n:"KStrip"},
+            {c:"Channel Strip", d:"Three-Body Technology", n:"US Rack"},
+            {c:"Channel Strip", d:"Safari Pedals", n:"The Camel Strip"},
+            {c:"Channel Strip", d:"Apogee", n:"Clearmountain's 8068"},
+            {c:"Channel Strip", d:"HOFA-Plugins", n:"HOFA System Basic"},
+
+            // LIMITER
+            {c:"Limiter", d:"FabFilter", n:"Pro-L 2"},
+            {c:"Limiter", d:"Sonnox", n:"Oxford Limiter"},
+            {c:"Limiter", d:"Sonnox", n:"Oxford Inflator"},
+            {c:"Limiter", d:"Waves", n:"L1 Ultramaximizer"},
+            {c:"Limiter", d:"Waves", n:"L2 Ultramaximizer"},
+            {c:"Limiter", d:"Waves", n:"L3 Multimaximizer"},
+            {c:"Limiter", d:"Waves", n:"L3-16 Multimaximizer"},
+            {c:"Limiter", d:"Waves", n:"L4 Ultramaximizer"},
+            {c:"Limiter", d:"Universal Audio", n:"Precision Limiter"},
+            {c:"Limiter", d:"Universal Audio", n:"1176 Classic Limiter Collection"},
+            {c:"Limiter", d:"Universal Audio", n:"Fairchild Tube Limiter Collection"},
+            {c:"Limiter", d:"Brainworx", n:"bx_limiter"},
+            {c:"Limiter", d:"Brainworx", n:"bx_limiter True Peak"},
+            {c:"Limiter", d:"Brainworx", n:"bx_XL V3"},
+            {c:"Limiter", d:"Tokyo Dawn Labs", n:"TDR Limiter 6 GE"},
+            {c:"Limiter", d:"Plugin Alliance", n:"Purple Audio MC77"},
+            {c:"Limiter", d:"Plugin Alliance", n:"HUM Audio Devices LAAL"},
+            {c:"Limiter", d:"Plugin Alliance", n:"Maor Appelbaum Mastering & Hendyamps THE OVEN"},
+            {c:"Limiter", d:"MeldaProduction", n:"MLimiterMB"},
+            {c:"Limiter", d:"MeldaProduction", n:"MUltramaximizer"},
+            {c:"Limiter", d:"MeldaProduction", n:"MLimiterX"},
+            {c:"Limiter", d:"Sonible", n:"smart:limit"},
+            {c:"Limiter", d:"Soundtoys", n:"Devil-Loc Deluxe"},
+            {c:"Limiter", d:"McDSP", n:"ML4000 Mastering Limiter"},
+            {c:"Limiter", d:"McDSP", n:"ML8000 Advanced Limiter"},
+            {c:"Limiter", d:"Slate Digital", n:"FG-X Mastering Processor"},
+            {c:"Limiter", d:"Softube", n:"Weiss MM-1 Mastering Maximizer"},
+            {c:"Limiter", d:"Softube", n:"Chandler Limited Zener Limiter"},
+            {c:"Limiter", d:"NUGEN Audio", n:"ISL 2st"},
+            {c:"Limiter", d:"Boz Digital Labs", n:"The Wall"},
+            {c:"Limiter", d:"VladgSound", n:"Limiter No6"},
+            {c:"Limiter", d:"Blue Cat Audio", n:"Blue Cat's Protector"},
+            {c:"Limiter", d:"Signum Audio", n:"BUTE Limiter 2"},
+            {c:"Limiter", d:"Safari Pedals", n:"Zebra Clipper"},
+            {c:"Limiter", d:"Fuse Audio Labs", n:"VCL-864U Vintage Tube Limiter"},
+            {c:"Limiter", d:"Minimal System Group", n:"Mastering Limiter"},
+            {c:"Limiter", d:"LVC-Audio", n:"ClipShifter"},
+            {c:"Limiter", d:"UrsaDSP", n:"Boost"}
+        ];
+
+        function filterPlugins() {
+            const input = document.getElementById('mdb-search-input').value.toLowerCase();
+            const cat = document.getElementById('mdb-cat-select').value;
+            const container = document.getElementById('mdb-results');
+            const countDisplay = document.getElementById('mdb-count-display');
+
+            container.innerHTML = '';
+
+            let count = 0;
+            pluginDatabase.forEach(p => {
+                // Category Filter
+                if (cat !== 'All' && p.c !== cat) return;
+
+                // Text Search
+                const matchName = p.n.toLowerCase().includes(input);
+                const matchDev = p.d.toLowerCase().includes(input);
+
+                if (matchName || matchDev) {
+                    const card = document.createElement('div');
+                    card.className = 'plugin-card';
+                    card.innerHTML = `
+                        <div>
+                            <span class="p-cat">${p.c}</span>
+                            <div class="p-name">${p.n}</div>
+                            <div class="p-dev">${p.d}</div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                    count++;
+                }
+            });
+
+            countDisplay.innerText = `Showing ${count} Plugins`;
+
+            if (count === 0) {
+                container.innerHTML = `<div class="empty-state">No plugins found matching your criteria.</div>`;
+            }
+        }
+
+        // Initialize
+        window.onload = filterPlugins;
+    </script>
+</div>

@@ -1,0 +1,258 @@
+<!-- 
+    AUDIO INTERFACE DATABASE (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="interface-db">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #interface-db {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #interface-db * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #interface-db h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        #interface-db .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #interface-db input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #interface-db input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #interface-db select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #interface-db select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #interface-db .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #interface-db .results-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column layout */
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Scrollbar styling for results */
+        #interface-db .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #interface-db .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #interface-db .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #interface-db .equip-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        #interface-db .equip-card:hover {
+            border-color: var(--accent-color);
+        }
+
+        #interface-db .e-cat {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 3px 8px;
+        }
+
+        #interface-db .e-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        #interface-db .e-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #bbb;
+        }
+        
+        #interface-db .e-desc strong {
+             color: var(--text-color);
+             font-weight: 400;
+        }
+
+        #interface-db .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #interface-db .search-interface {
+                grid-template-columns: 1fr;
+            }
+            #interface-db {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    <h2>Audio Interface Database</h2>
+
+    <div class="search-interface">
+        <input type="text" id="interface-search-input" placeholder="Search by Name or Description..." onkeyup="window.interfaceDb.filterResults()">
+        <select id="interface-cat-select" onchange="window.interfaceDb.filterResults()">
+            <option value="All">All Categories</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="interface-count-display">Initializing...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="interface-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Wrap all logic in a single object to avoid global scope pollution
+        window.interfaceDb = {
+            database: [
+                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Focusrite Scarlett Solo", d:"Provides a single microphone preamp and one instrument input; connects microphones and guitars to a computer via USB for simple 2-channel recording."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Focusrite Scarlett 2i2", d:"The industry standard for starters; offers two combined mic/line/instrument inputs with preamps, allowing simultaneous recording of two microphones or instruments."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Behringer U-Phoria UMC22", d:"A budget-friendly interface that uses MIDAS microphone preamps to record vocals and instruments; connects via USB with simple monitoring."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Behringer U-Phoria UMC202HD", d:"Provides higher resolution recording (up to 192kHz) with two inputs and dedicated pad switches for loud sources."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"PreSonus AudioBox USB 96", d:"A rugged, portable interface offering two combination inputs and MIDI I/O for connecting synthesizers or controllers alongside microphones."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Audient iD4", d:"A compact desktop interface featuring a high-performance console mic preamp and a JFET instrument input; includes a \"ScrollControl\" virtual scroll wheel for DAW control."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"SSL 2 (Solid State Logic)", d:"brings the legendary \"SSL Sound\" to a desktop format; features two preamps and a \"Legacy 4K\" button that adds analogue colour enhancement inspired by the SSL 4000 series consoles."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Arturia MiniFuse 1", d:"A compact, easy-to-use interface with one input and a built-in USB hub for connecting other devices like MIDI keyboards."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"M-Audio M-Track Duo", d:"A streamlined two-channel USB interface with crystal preamps, switchable phantom power, and direct monitoring for zero-latency recording."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Native Instruments Komplete Audio 1", d:"Designed for solo musicians; provides one XLR mic input and one jack instrument input, optimized for use with Native Instruments software."},                {c:"Entry-Level & Mobile Interfaces (Home Studio / Podcasting)", n:"Steinberg UR22C", d:"A durable interface with 32-bit/192kHz audio resolution and built-in DSP effects for monitoring with reverb or amp simulation without latency."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"Universal Audio Apollo Twin X", d:"A desktop Thunderbolt interface with onboard DSP (UAD processing), allowing users to record through real-time emulations of vintage preamps, compressors, and EQs with near-zero latency."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"Universal Audio Apollo Solo", d:"A smaller, portable version of the Apollo architecture, providing one DSP chip for running UAD plug-ins and Unison preamp technology."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"RME Babyface Pro FS", d:"A high-precision portable interface known for rock-solid driver stability and reference-class AD/DA conversion; features ADAT optical I/O for expansion."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"Focusrite Clarett+ 2Pre", d:"Features high-headroom preamps with \"Air\" mode (emulating the ISA 110 preamp) and superior dynamic range converters for cleaner audio capture."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"Audient iD14", d:"A step up from the iD4, offering two console mic preamps and an ADAT optical input, allowing the user to expand the interface up to 10 inputs using an external preamp unit."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"MOTU M2 / M4", d:"USB-C interfaces featuring ESS Sabre32 Ultra DAC technology for high-end dynamic range and an LCD screen for precise visual level metering."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"SSL 2+", d:"Similar to the SSL 2 but adds an extra pair of RCA outputs and MIDI I/O, useful for DJ setups or connecting external synthesizers."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"Apogee Duet 3", d:"A sleek, ultra-portable interface designed for Mac/Windows with onboard DSP for the Apogee ECS Channel Strip; focuses on pristine conversion quality."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"PreSonus Studio 1824c", d:"A rack-mountable USB-C interface with 8 analogue inputs (great for recording drums) and ADAT expansion, offering a high I/O count for bands."},                {c:"Mid-Range & Prosumer Interfaces (Project Studios)", n:"Arturia AudioFuse Studio", d:"A feature-rich desktop hub with 4 preamps, Bluetooth audio reception, and a massive array of connection points including Phono inputs for turntables."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Universal Audio Apollo x8p", d:"A rackmount Thunderbolt interface with 8 Unison-enabled mic preamps and HEXA Core processing (6 DSP chips) for running heavy UAD plugin instances during mixing and recording."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Avid Pro Tools | Carbon", d:"A hybrid audio production system combining CPU power with onboard HDX DSP chips; designed specifically for Pro Tools to eliminate latency completely during tracking."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"RME Fireface UFX III", d:"The flagship 188-channel interface offering USB 3.0 and MADI connectivity; known for \"TotalMix FX\" which allows complex routing of any input to any output."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Lynx Aurora (n)", d:"A modular mastering-grade converter system; allows users to swap I/O modules (e.g., adding more analogue ins/outs or digital connectivity like Dante or Thunderbolt) to fit specific studio needs."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Prism Sound Titan", d:"A USB multi-channel interface renowned for its transparent \"reference quality\" conversion, often used in mastering studios for critical listening and capture."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Antelope Audio Orion 32+ Gen 3", d:"Provides a massive 32 channels of analogue I/O in a single rack space, utilizing FPGA effects processing and high-end clocking technology for jitter reduction."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Focusrite Red 16Line", d:"A professional interface combining Thunderbolt 3, Pro Tools | HD, and Dante audio-over-IP connectivity, allowing seamless integration into complex studio networks."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Apogee Symphony I/O Mk II", d:"A modular multi-channel audio interface chassis that allows users to install different I/O cards; widely considered a benchmark for sound quality in professional music production."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Burl Audio B80 Mothership", d:"A modular chassis system that focuses on \"colourful\" Class-A analogue circuitry in its conversion, designed to give digital recordings the weight and tone of analogue tape machines."},                {c:"High-End Professional Interfaces (Commercial Studios)", n:"Merging Technologies Hapi", d:"A networked audio converter using RAVENNA/AES67 (Audio over IP), capable of handling high-resolution DSD/DXD audio formats often used in classical music recording and mastering."},                {c:"Specialized & Streaming Interfaces", n:"IK Multimedia AXE I/O", d:"A USB interface designed specifically for guitarists; features adjustable impedance (Z-Tone) to change the tone of guitar pickups and a dedicated amp out for re-amping."},                {c:"Specialized & Streaming Interfaces", n:"TC Helicon GoXLR", d:"A broadcast interface for streamers; combines a preamp, faders for audio mixing, sampler, and voice effects (like reverb/pitch shift) into one desktop unit."},                {c:"Specialized & Streaming Interfaces", n:"Rode Rødecaster Pro II", d:"A fully integrated audio production studio for podcasting; features 4 mic inputs, programmable sound pads, and Bluetooth for taking phone calls live."},                {c:"Specialized & Streaming Interfaces", n:"Audient EVO 8", d:"Designed for podcasting and content creation; features \"Smartgain\" which automatically sets microphone levels and loopback functionality to record computer audio."},                {c:"Specialized & Streaming Interfaces", n:"Yamaha AG03 / AG06", d:"A hybrid mixing console and USB interface; includes a fader for volume control and loopback features, optimized for live webcasting."}            ],
+            
+            filterResults: function() {
+                const input = document.getElementById('interface-search-input').value.toLowerCase();
+                const cat = document.getElementById('interface-cat-select').value;
+                const container = document.getElementById('interface-results');
+                const countDisplay = document.getElementById('interface-count-display');
+
+                container.innerHTML = '';
+
+                let count = 0;
+                this.database.forEach(item => {
+                    // Category/Brand Filter
+                    if (cat !== 'All' && item.c !== cat) return;
+
+                    // Text Search
+                    const matchName = item.n.toLowerCase().includes(input);
+                    const matchDesc = item.d.toLowerCase().includes(input);
+                    const matchCat = item.c.toLowerCase().includes(input);
+
+                    if (matchName || matchDesc || matchCat) {
+                        const card = document.createElement('div');
+                        card.className = 'equip-card';
+                        card.innerHTML = `
+                            <div class="e-cat">${item.c}</div>
+                            <div class="e-name">${item.n}</div>
+                            <div class="e-desc"><strong>Function:</strong> ${item.d}</div>
+                        `;
+                        container.appendChild(card);
+                        count++;
+                    }
+                });
+
+                countDisplay.innerText = `Showing ${count} Items`;
+
+                if (count === 0) {
+                    container.innerHTML = `<div class="empty-state">No interfaces found matching your criteria.</div>`;
+                }
+            },
+
+            populateCategories: function() {
+                const categories = [...new Set(this.database.map(item => item.c))];
+                const select = document.getElementById('interface-cat-select');
+                select.length = 1; // Clear old options
+                categories.sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.innerText = cat;
+                    select.appendChild(option);
+                });
+            },
+
+            init: function() {
+                // This function is now synchronous
+                this.populateCategories();
+                this.filterResults();
+            }
+        };
+
+        // Initialize when the DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            window.interfaceDb.init();
+        });
+    </script>
+</div>

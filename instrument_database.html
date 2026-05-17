@@ -1,0 +1,313 @@
+<!-- 
+    INSTRUMENT DATABASE (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="instrument-db">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #instrument-db {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #instrument-db * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #instrument-db h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        #instrument-db .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #instrument-db input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #instrument-db input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #instrument-db select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #instrument-db select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #instrument-db .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #instrument-db .results-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column layout */
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Scrollbar styling for results */
+        #instrument-db .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #instrument-db .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #instrument-db .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #instrument-db .equip-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        #instrument-db .equip-card:hover {
+            border-color: var(--accent-color);
+        }
+
+        #instrument-db .e-cat {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 3px 8px;
+        }
+
+        #instrument-db .e-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        #instrument-db .e-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #bbb;
+        }
+        
+        #instrument-db .e-desc strong {
+             color: var(--text-color);
+             font-weight: 700;
+        }
+
+        #instrument-db .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #instrument-db .search-interface {
+                grid-template-columns: 1fr;
+            }
+            #instrument-db {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    <h2>Instrument Database</h2>
+
+    <div class="search-interface">
+        <input type="text" id="instrument-search-input" placeholder="Search by Name or Description..." onkeyup="window.instrumentDb.filterResults()">
+        <select id="instrument-cat-select" onchange="window.instrumentDb.filterResults()">
+            <option value="All">All Categories</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="instrument-count-display">Initializing...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="instrument-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Wrap all logic in a single object to avoid global scope pollution
+        window.instrumentDb = {
+            database: [
+                {c:"String Instruments (Chordophones)", n:"Violin", d:"<strong>What it is:</strong> The smallest and highest-pitched member of the orchestral string family, consisting of a hollow wooden body, four strings, and played with a horsehair bow. <br><br><strong>What it does:</strong> Produces bright, soaring melodies and acts as the leader of the orchestra; sound is created by drawing the bow across the strings or plucking them (pizzicato)."},
+                {c:"String Instruments (Chordophones)", n:"Viola", d:"<strong>What it is:</strong> Slightly larger than a violin with a deeper, mellower tone, also featuring four strings and played with a bow. <br><br><strong>What it does:</strong> Fills the harmonic middle ground in orchestras and quartets, bridging the gap between the violin and cello with a rich, warm sound."},
+                {c:"String Instruments (Chordophones)", n:"Cello (Violoncello)", d:"<strong>What it is:</strong> A large, seated string instrument held between the knees, resting on an endpin, with a deep, resonant wooden body. <br><br><strong>What it does:</strong> Produces a wide range of tones from deep bass notes to singing high melodies; essential for providing harmonic support and solo passages."},
+                {c:"String Instruments (Chordophones)", n:"Double Bass (Contrabass)", d:"<strong>What it is:</strong> The largest and lowest-pitched member of the string family, played while standing or sitting on a high stool. <br><br><strong>What it does:</strong> Provides the rhythmic and harmonic foundation (the \"bottom end\") for orchestras, jazz ensembles, and rockabilly bands."},
+                {c:"String Instruments (Chordophones)", n:"Acoustic Guitar", d:"<strong>What it is:</strong> A fretted six-string instrument with a hollow wooden body and a sound hole that naturally amplifies the vibration of the strings. <br><br><strong>What it does:</strong> Generates rhythm and melody for folk, pop, country, and rock music; played by strumming or fingerpicking."},
+                {c:"String Instruments (Chordophones)", n:"Electric Guitar", d:"<strong>What it is:</strong> A guitar with a solid body that relies on magnetic pickups to convert string vibrations into electrical signals rather than a hollow body for amplification. <br><br><strong>What it does:</strong> Produces versatile sounds ranging from clean jazz tones to distorted rock aggression when connected to an amplifier and effects."},
+                {c:"String Instruments (Chordophones)", n:"Bass Guitar", d:"<strong>What it is:</strong> A long-necked, electrically amplified instrument usually with four thick strings, tuned one octave lower than a guitar. <br><br><strong>What it does:</strong> Locks in with the drums to create the rhythmic and harmonic \"groove\" of a song."},
+                {c:"String Instruments (Chordophones)", n:"Harp", d:"<strong>What it is:</strong> A large, triangular instrument with nearly 50 strings stretched across a frame, played while seated. <br><br><strong>What it does:</strong> Creates ethereal, cascading glissandos and chords; pedals are used to change the pitch of the strings to different keys."},
+                {c:"String Instruments (Chordophones)", n:"Banjo", d:"<strong>What it is:</strong> A stringed instrument with a circular body consisting of a membrane stretched over a frame (like a drum), typically having 4 or 5 strings. <br><br><strong>What it does:</strong> Produces a distinctive bright, snappy, and percussive \"twang\" central to bluegrass, folk, and country music."},
+                {c:"String Instruments (Chordophones)", n:"Mandolin", d:"<strong>What it is:</strong> A small, teardrop-shaped lute with eight strings paired into four courses (two strings per note). <br><br><strong>What it does:</strong> Delivers a high-pitched, tremolo-heavy sound often used in bluegrass, folk, and classical music."},
+                {c:"String Instruments (Chordophones)", n:"Ukulele", d:"<strong>What it is:</strong> A small, four-stringed guitar-like instrument of Hawaiian origin, famously portable and light. <br><br><strong>What it does:</strong> Produces a light, happy, and plucky sound, commonly used for strumming simple chord progressions."},
+                {c:"String Instruments (Chordophones)", n:"Sitar", d:"<strong>What it is:</strong> A traditional Indian string instrument with a long neck, a gourd body, and movable frets, featuring both melody strings and sympathetic resonance strings. <br><br><strong>What it does:</strong> Creates a shimmering, resonant sound with distinctive pitch bends, central to Hindustani classical music."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Flute", d:"<strong>What it is:</strong> A reedless metal (originally wood) tube played by blowing air across an opening near one end. <br><br><strong>What it does:</strong> Produces a clear, bright, and bird-like high-frequency sound; agile and capable of fast, technical melodies."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Piccolo", d:"<strong>What it is:</strong> A half-sized flute that plays an octave higher than the standard flute. <br><br><strong>What it does:</strong> Cuts through the loudest orchestral textures with a shrill, brilliant sound, often used for dramatic flourishes."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Clarinet", d:"<strong>What it is:</strong> A single-reed instrument with a cylindrical wooden (or plastic) body and a flared bell. <br><br><strong>What it does:</strong> Offers a massive range from deep, woody lows to piercing highs; versatile across classical, jazz, and marching band settings."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Saxophone (Alto, Tenor, Baritone, Soprano)", d:"<strong>What it is:</strong> A brass-bodied instrument played with a single-reed mouthpiece, invented to bridge the gap between woodwinds and brass. <br><br><strong>What it does:</strong> Delivers a powerful, vocal-like tone that defines jazz and blues; capable of smooth, mellow sounds or aggressive \"growls.\""},
+                {c:"Woodwind Instruments (Aerophones)", n:"Oboe", d:"<strong>What it is:</strong> A double-reed wooden instrument with a conical bore and a distinctively narrow opening. <br><br><strong>What it does:</strong> Produces a focused, penetrating, and nasal tone; often plays sad or pastoral melodies and provides the tuning note for the orchestra."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Bassoon", d:"<strong>What it is:</strong> A large, double-reed instrument made of a long, folded wooden tube. <br><br><strong>What it does:</strong> Plays deep, resonant bass lines as well as comical staccato notes and lyrical tenor melodies."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Recorder", d:"<strong>What it is:</strong> A simple, end-blown whistle flute usually made of wood or plastic with finger holes. <br><br><strong>What it does:</strong> produces a pure, simple tone; widely used in early music (Baroque) and music education."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Bagpipes", d:"<strong>What it is:</strong> An instrument using a reservoir bag inflated by the player's breath or bellows, feeding air into chanter and drone pipes. <br><br><strong>What it does:</strong> Creates a continuous, loud sound with a constant harmonic drone underneath the melody; famous in Scottish and Irish tradition."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Harmonica (Mouth Organ)", d:"<strong>What it is:</strong> A small, handheld free-reed wind instrument played by inhaling and exhaling through air channels. <br><br><strong>What it does:</strong> Produces a bluesy, wailing sound or folk chords; allows for pitch bending and vocal-like expression."},
+                {c:"Woodwind Instruments (Aerophones)", n:"Didgeridoo", d:"<strong>What it is:</strong> A long, hollow wooden drone pipe developed by Indigenous Australians. <br><br><strong>What it does:</strong> Produces a deep, rhythmic, and hypnotic low-frequency drone using circular breathing techniques."},
+                {c:"Brass Instruments (Aerophones)", n:"Trumpet", d:"<strong>What it is:</strong> The highest-pitched brass instrument, consisting of a cylindrical metal tube looped into an oval with three piston valves. <br><br><strong>What it does:</strong> Plays fanfare-like melodies, sharp jazz stabs, and leads the brass section with a bright, commanding tone."},
+                {c:"Brass Instruments (Aerophones)", n:"Trombone", d:"<strong>What it is:</strong> A brass instrument that uses a telescoping slide mechanism to change pitch rather than valves. <br><br><strong>What it does:</strong> Produces a powerful, voice-like sound and is unique for its ability to do true \"glissandos\" (sliding between notes)."},
+                {c:"Brass Instruments (Aerophones)", n:"French Horn", d:"<strong>What it is:</strong> A brass instrument with a complex circular coil of tubing and a wide, flared bell, played with the hand inside the bell. <br><br><strong>What it does:</strong> Blends the sound of woodwinds and brass with a mellow, noble, and \"hunting horn\" quality; notoriously difficult to play."},
+                {c:"Brass Instruments (Aerophones)", n:"Tuba", d:"<strong>What it is:</strong> The largest and lowest-pitched brass instrument, featuring a massive upright bell and deep conical bore. <br><br><strong>What it does:</strong> Provides the heavy, rumbling bass foundation for orchestras and brass bands."},
+                {c:"Brass Instruments (Aerophones)", n:"Sousaphone", d:"<strong>What it is:</strong> A variation of the tuba designed to wrap around the player's body with a forward-facing bell. <br><br><strong>What it does:</strong> Projects bass notes forward for marching bands; synonymous with New Orleans brass band music."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Drum Kit (Trap Set)", d:"<strong>What it is:</strong> A collection of drums (snare, bass, toms) and cymbals arranged to be played by a single person using sticks and pedals. <br><br><strong>What it does:</strong> drives the rhythm and tempo of rock, pop, and jazz music; acts as the \"timekeeper\" of the band."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Snare Drum", d:"<strong>What it is:</strong> A shallow drum with metal wires (snares) stretched across the bottom head. <br><br><strong>What it does:</strong> Produces a sharp, cracking staccato sound when struck; used for backbeats and military marches."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Bass Drum (Kick Drum)", d:"<strong>What it is:</strong> A large, deep drum played with a foot pedal (in kits) or a large mallet (in orchestras). <br><br><strong>What it does:</strong> Provides the low-frequency \"thump\" or pulse of the music."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Cymbals (Crash, Ride, Hi-Hat)", d:"<strong>What it is:</strong> Circular metal plates made of bronze or brass alloys. <br><br><strong>What it does:</strong> Creates crashing accents (Crash), steady rhythmic patterns (Ride/Hi-Hat), and shimmering washes of sound."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Timpani (Kettle Drums)", d:"<strong>What it is:</strong> Large copper bowls covered with a membrane, tunable via a foot pedal. <br><br><strong>What it does:</strong> The only drum in the standard orchestra that produces specific musical pitches; creates dramatic, rolling thunder sounds."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Xylophone", d:"<strong>What it is:</strong> A set of tuned wooden bars arranged like a keyboard and struck with mallets. <br><br><strong>What it does:</strong> Produces a dry, wooden, and brittle sound (\"skeleton bones\" effect)."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Marimba", d:"<strong>What it is:</strong> Similar to a xylophone but larger with wooden bars and metal resonators underneath. <br><br><strong>What it does:</strong> Produces a warm, deep, and resonant woody tone."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Glockenspiel", d:"<strong>What it is:</strong> A set of tuned metal bars struck with hard mallets. <br><br><strong>What it does:</strong> Creates a piercing, bell-like, high-pitched sparkle."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Vibraphone", d:"<strong>What it is:</strong> A metal-barred instrument with motor-driven fans inside the resonators. <br><br><strong>What it does:</strong> Creates a mellow, sustained sound with a distinctive pulsating \"wobble\" or vibrato effect; popular in jazz."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Tambourine", d:"<strong>What it is:</strong> A small frame drum with pairs of metal jingles (zils) set into the frame. <br><br><strong>What it does:</strong> Adds a jingling, rhythmic accent; played by shaking or striking."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Djembe", d:"<strong>What it is:</strong> A goblet-shaped hand drum from West Africa, roped-tuned with a goat skin head. <br><br><strong>What it does:</strong> Produces a wide range of sounds from deep bass to high-pitched slaps; central to African drumming circles."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Cajon", d:"<strong>What it is:</strong> A wooden box drum from Peru that the player sits on, striking the front face. <br><br><strong>What it does:</strong> Acts as a portable drum kit, providing bass (center strike) and snare-like (edge strike) sounds for acoustic sets."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Congas", d:"<strong>What it is:</strong> Tall, narrow, single-headed drums of Cuban origin. <br><br><strong>What it does:</strong> Provides the complex, driving rhythmic patterns in Latin, salsa, and Afro-Cuban music."},
+                {c:"Percussion Instruments (Membranophones & Idiophones)", n:"Tabla", d:"<strong>What it is:</strong> A pair of small hand drums (Bayan and Dayan) used in Indian classical music. <br><br><strong>What it does:</strong> Produces highly complex, vocal-like rhythmic sounds with pitch bending."},
+                {c:"Keyboard Instruments", n:"Grand Piano", d:"<strong>What it is:</strong> A large acoustic instrument where strings are struck by felt hammers when keys are pressed; strings are arranged horizontally. <br><br><strong>What it does:</strong> Offers a massive dynamic range and rich resonance; the standard for concert performance."},
+                {c:"Keyboard Instruments", n:"Upright Piano", d:"<strong>What it is:</strong> A compact piano where the strings and soundboard run vertically to save space. <br><br><strong>What it does:</strong> Provides the full range of piano sound for homes, schools, and smaller venues."},
+                {c:"Keyboard Instruments", n:"Pipe Organ", d:"<strong>What it is:</strong> A massive wind instrument where pressurized air is driven through rows of pipes selected by stops and keyboards. <br><br><strong>What it does:</strong> Produces a grand, sustained, and powerful sound capable of filling cathedrals; known as the \"King of Instruments.\""},
+                {c:"Keyboard Instruments", n:"Harpsichord", d:"<strong>What it is:</strong> A keyboard instrument where strings are plucked by a mechanism (quill) rather than struck. <br><br><strong>What it does:</strong> Creates a sharp, metallic, and staccato sound; the definitive sound of the Baroque era."},
+                {c:"Keyboard Instruments", n:"Accordion", d:"<strong>What it is:</strong> A portable instrument with a bellows, a keyboard (or buttons) for melody, and buttons for bass chords. <br><br><strong>What it does:</strong> \"Breathes\" to produce sound; acts as a one-person band for folk, polka, and tango music."},
+                {c:"Keyboard Instruments", n:"Celesta", d:"<strong>What it is:</strong> A keyboard instrument that operates felt hammers striking metal plates (similar to a glockenspiel). <br><br><strong>What it does:</strong> Produces a heavenly, bell-like twinkling sound (famous from the \"Nutcracker\")."},
+                {c:"Electronic Instruments (Electrophones)", n:"Synthesizer", d:"<strong>What it is:</strong> An electronic instrument that generates audio signals (waveforms) to create sound, often controlled by a keyboard. <br><br><strong>What it does:</strong> Can imitate other instruments or create entirely new, unnatural textures and leads; essential for pop, electronic, and film music."},
+                {c:"Electronic Instruments (Electrophones)", n:"Theremin", d:"<strong>What it is:</strong> An electronic instrument played without physical contact, using two antennas to sense the player's hand positions. <br><br><strong>What it does:</strong> Creates an eerie, sliding, sci-fi vocal sound (pitch and volume controlled by hand distance)."},
+                {c:"Electronic Instruments (Electrophones)", n:"Drum Machine", d:"<strong>What it is:</strong> An electronic device designed to imitate the sound of drums and percussion patterns. <br><br><strong>What it does:</strong> Provides steady, programmable beats for hip-hop, techno, and pop music."},
+                {c:"Electronic Instruments (Electrophones)", n:"Sampler", d:"<strong>What it is:</strong> An electronic instrument that records (samples) and plays back real-world sounds at different pitches. <br><br><strong>What it does:</strong> Allows musicians to play recordings of anything (a voice, a car crash, a violin) as a musical instrument."},
+                {c:"World & Folk Instruments", n:"Kalimba (Thumb Piano)", d:"<strong>What it is:</strong> A handheld African instrument consisting of a wooden board with attached staggered metal tines. <br><br><strong>What it does:</strong> Played by plucking the tines with thumbs to produce a soft, bell-like, soothing melody."},
+                {c:"World & Folk Instruments", n:"Ocarina", d:"<strong>What it is:</strong> A vessel flute, often made of ceramic or clay, with finger holes and a mouthpiece. <br><br><strong>What it does:</strong> Produces a hollow, haunting, and wind-like tone."},
+                {c:"World & Folk Instruments", n:"Steel Pan (Steel Drum)", d:"<strong>What it is:</strong> A percussion instrument originating in Trinidad, made from hammered 55-gallon oil drums. <br><br><strong>What it does:</strong> Produces a bright, metallic, and tropical melodic sound associated with Caribbean music."},
+                {c:"World & Folk Instruments", n:"Duduk", d:"<strong>What it is:</strong> An ancient Armenian double-reed woodwind instrument made of apricot wood. <br><br><strong>What it does:</strong> Creates a mournful, crying, and deeply emotional sound, often heard in movie soundtracks."} 
+            ],
+            
+            filterResults: function() {
+                const input = document.getElementById('instrument-search-input').value.toLowerCase();
+                const cat = document.getElementById('instrument-cat-select').value;
+                const container = document.getElementById('instrument-results');
+                const countDisplay = document.getElementById('instrument-count-display');
+
+                container.innerHTML = '';
+
+                let count = 0;
+                this.database.forEach(item => {
+                    // Category/Brand Filter
+                    if (cat !== 'All' && item.c !== cat) return;
+
+                    // Text Search
+                    const matchName = item.n.toLowerCase().includes(input);
+                    const matchDesc = item.d.toLowerCase().includes(input);
+                    const matchCat = item.c.toLowerCase().includes(input);
+
+                    if (matchName || matchDesc || matchCat) {
+                        const card = document.createElement('div');
+                        card.className = 'equip-card';
+                        card.innerHTML = 
+                            `<div class="e-cat">${item.c}</div>
+                            <div class="e-name">${item.n}</div>
+                            <div class="e-desc">${item.d}</div>`
+                        ;
+                        container.appendChild(card);
+                        count++;
+                    }
+                });
+
+                countDisplay.innerText = `Showing ${count} Items`;
+
+                if (count === 0) {
+                    container.innerHTML = `<div class="empty-state">No instruments found matching your criteria.</div>`;
+                }
+            },
+
+            populateCategories: function() {
+                const categories = [...new Set(this.database.map(item => item.c))];
+                const select = document.getElementById('instrument-cat-select');
+                select.length = 1; // Clear old options
+                categories.sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.innerText = cat;
+                    select.appendChild(option);
+                });
+            },
+
+            init: function() {
+                // This function is now synchronous
+                this.populateCategories();
+                this.filterResults();
+            }
+        };
+
+        // Initialize when the DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            window.instrumentDb.init();
+        });
+    </script>
+</div>

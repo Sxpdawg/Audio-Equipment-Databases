@@ -1,0 +1,300 @@
+<!-- 
+    DJ EQUIPMENT DATABASE (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="dj-equip-db">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #dj-equip-db {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #dj-equip-db * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #dj-equip-db h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        #dj-equip-db .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #dj-equip-db input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #dj-equip-db input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #dj-equip-db select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #dj-equip-db select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #dj-equip-db .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #dj-equip-db .results-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column layout */
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Scrollbar styling for results */
+        #dj-equip-db .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #dj-equip-db .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #dj-equip-db .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #dj-equip-db .equip-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        #dj-equip-db .equip-card:hover {
+            border-color: var(--accent-color);
+        }
+
+        #dj-equip-db .e-cat {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 3px 8px;
+        }
+
+        #dj-equip-db .e-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        #dj-equip-db .e-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #bbb;
+        }
+        
+        #dj-equip-db .e-desc strong {
+             color: var(--text-color);
+             font-weight: 400;
+        }
+
+        #dj-equip-db .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #dj-equip-db .search-interface {
+                grid-template-columns: 1fr;
+            }
+            #dj-equip-db {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    <h2>DJ Equipment Database</h2>
+
+    <div class="search-interface">
+        <input type="text" id="dj-equip-search-input" placeholder="Search by Name or Description..." onkeyup="window.djEquipDb.filterResults()">
+        <select id="dj-equip-cat-select" onchange="window.djEquipDb.filterResults()">
+            <option value="All">All Categories</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="dj-equip-count-display">Loading Database...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="dj-equip-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Wrap all logic in a single object to avoid global scope pollution
+        window.djEquipDb = {
+            database: [
+                {c:"DJ Controllers", n:"Pioneer DJ DDJ-FLX10", d:"A 4-channel performance controller that splits tracks into different parts (vocals, drums, instruments) in real-time for live remixes. It acts as a hardware interface for Rekordbox and Serato software."},
+                {c:"DJ Controllers", n:"Rane Four", d:"A 4-channel controller specifically designed for Serato Stems, allowing advanced manipulation of acapellas and instrumentals. It features high-quality audio circuitry and dedicated stems controls."},
+                {c:"DJ Controllers", n:"Pioneer DJ DDJ-REV7", d:"A scratch-style 2-channel controller featuring motorized platters that spin like real vinyl. It mimics the layout of a battle mixer and turntables for turntablists who want a digital convenience with analog feel."},
+                {c:"DJ Controllers", n:"Roland DJ-808", d:"A unique controller that integrates a built-in TR-S drum machine, allowing DJs to layer their own drum beats and sequences over tracks live."},
+                {c:"DJ Controllers", n:"Traktor Kontrol S4 MK3", d:"A 4-channel controller featuring \"Haptic Drive\" motorized jog wheels that provide tactile feedback (clicks and vibrations) to feel cue points and loops directly through the wheel."},
+                {c:"DJ Controllers", n:"Hercules DJControl Inpulse T7", d:"An entry-level controller with motorized platters, designed to teach beginners the feel of vinyl mixing while providing visual beat-matching guides."},
+                {c:"Standalone DJ Systems", n:"AlphaTheta XDJ-AZ", d:"A 4-channel all-in-one professional system that mirrors the club-standard layout. It plays music directly from USB drives or via Wi-Fi and features a large touchscreen for track browsing."},
+                {c:"Standalone DJ Systems", n:"Denon DJ Prime 4+", d:"A powerful 4-deck standalone system with a 10-inch adjustable touchscreen. It can stream music via Wi-Fi and analyze tracks internally without needing computer preparation."},
+                {c:"Standalone DJ Systems", n:"Pioneer DJ Opus-Quad", d:"A luxury standalone system with a unique design, offering playback on 4 decks simultaneously from USB. It features high-quality ESS Technology converters for superior sound."},
+                {c:"Standalone DJ Systems", n:"Numark Mixstream Pro Go", d:"A fully portable standalone unit with a built-in rechargeable battery and built-in speakers, allowing DJs to perform anywhere without external power or audio equipment."},
+                {c:"Media Players (Multi-Players)", n:"Pioneer DJ CDJ-3000", d:"The global club standard player. It features a high-resolution touchscreen, advanced microprocessor for fast track loading, and \"Key Sync\" to match the musical key of tracks automatically."},
+                {c:"Media Players (Multi-Players)", n:"Denon DJ SC6000 Prime", d:"A dual-layer media player that can play two separate tracks from a single unit simultaneously (outputting to two mixer channels). It features a large multi-touch display and built-in Wi-Fi."},
+                {c:"Media Players (Multi-Players)", n:"Pioneer DJ XDJ-1000MK2", d:"A purely digital player (no CD drive) that focuses on touchscreen control for browsing and performance features like Hot Cues and Beat Jump."},
+                {c:"DJ Mixers", n:"Pioneer DJ DJM-A9", d:"The industry-standard 4-channel club mixer. It features advanced sound color FX, independent headphone cues for two DJs playing back-to-back, and a microphone section with dedicated effects."},
+                {c:"DJ Mixers", n:"Allen & Heath Xone:96", d:"An analog 4-channel mixer revered for its warm sound quality and dual 4-band EQ. It features a legendary VCF (Voltage Controlled Filter) system used for smooth frequency sculpting."},
+                {c:"DJ Mixers", n:"Pioneer DJ DJM-S11", d:"A 2-channel \"battle mixer\" designed for scratch DJs. It has a high-performance Magvel Fader Pro crossfader and large performance pads for triggering samples and Hot Cues."},
+                {c:"DJ Mixers", n:"Playdifferently MODEL 1", d:"A purely analog mixer designed by Richie Hawtin. Instead of standard EQ, it uses high-pass and low-pass contouring filters on every channel for precise frequency sculpting."},
+                {c:"DJ Mixers", n:"Rane Seventy-Two MKII", d:"A battle mixer featuring a touchscreen for waveform visualization and effects control, designed to integrate deeply with Serato DJ software."},
+                {c:"Turntables", n:"Technics SL-1200MK7 / SL-1210MK7", d:"The modern iteration of the most iconic DJ turntable in history. It features a coreless direct-drive motor for stable rotation and high torque, essential for precise beatmatching and scratching."},
+                {c:"Turntables", n:"Pioneer DJ PLX-1000", d:"A high-torque direct-drive turntable designed for club booths, offering an ultra-wide pitch range (up to ±50%) for extreme tempo changes."},
+                {c:"Turntables", n:"Reloop RP-8000 MK2", d:"A hybrid turntable that combines analog vinyl playback with digital controller features, including performance pads on the body for triggering cue points in software."},
+                {c:"Turntables", n:"Audio-Technica AT-LP140XP", d:"A professional manual turntable with a high-torque motor, designed as a more affordable alternative for DJs who need reliable scratching capabilities."},
+                {c:"DJ Headphones", n:"Sennheiser HD 25", d:"Lightweight, on-ear headphones known for their extreme durability and high sound pressure level handling. They are a staple in the industry because every part is replaceable."},
+                {c:"DJ Headphones", n:"Pioneer DJ HDJ-X10", d:"Over-ear flagship headphones designed to withstand severe shock (military standard shock test). They offer high-resolution audio reproduction from 5Hz to 40kHz."},
+                {c:"DJ Headphones", n:"AIAIAI TMA-2 DJ", d:"A modular headphone system where the headband, speaker units, earpads, and cables can be individually selected and replaced to suit the DJ's specific comfort and sound preference."},
+                {c:"DJ Headphones", n:"V-Moda Crossfade M-100 Master", d:"Metal-framed headphones with a distinctive hexagonal shape, known for their punchy bass response and custom shield kits for personalization."},
+                {c:"Cartridges & Styluses (Needles)", n:"Ortofon Concorde MKII Digital", d:"Designed specifically for use with Timecode vinyl (DVS). It is optimized to pick up the high-frequency control signal with minimal error, ensuring stable software tracking."},
+                {c:"Cartridges & Styluses (Needles)", n:"Ortofon Concorde MKII Scratch", d:"Built for durability and tracking ability. It stays in the groove even during aggressive back-cueing and scratching maneuvers."},
+                {c:"Cartridges & Styluses (Needles)", n:"Ortofon Concorde MKII Club", d:"Focuses on sound quality with a special elliptical stylus, providing higher output voltage and detailed sound reproduction for vinyl archiving or high-fidelity club sets."},
+                {c:"Cartridges & Styluses (Needles)", n:"Shure M44-7 (Discontinued but Legacy) / Jico J44A-7", d:"The Jico replica of the legendary Shure needle, known for its ultra-high output (loudness) and \"skip resistance,\" making it the top choice for scratch DJs."},
+                {c:"Monitor Speakers", n:"Pioneer DJ VM-50 / VM-70 / VM-80", d:"Active monitor speakers with DSP control that allows the DJ to tune the bass and treble response to fit the acoustics of the room."},
+                {c:"Monitor Speakers", n:"KRK Rokit 5 / 7 / 8 G4", d:"Studio monitors frequently used in home DJ setups. They feature a graphic EQ on the back and a signature yellow Kevlar woofer for punchy, accurate bass."},
+                {c:"Monitor Speakers", n:"Yamaha HS Series (HS5 / HS7 / HS8)", d:"Nearfield monitors known for their \"flat\" and honest sound, revealing imperfections in the mix so DJs can correct EQ levels precisely."},
+                {c:"DJ Software", n:"Serato DJ Pro", d:"A dominant software platform known for its reliability and tight integration with DVS (Digital Vinyl Systems) and hip-hop/scratch hardware."},
+                {c:"DJ Software", n:"Rekordbox", d:"Pioneer DJ's ecosystem that manages music libraries for export to USBs (for CDJs) and acts as performance software for controllers. It shares the same analysis data as club gear."},
+                {c:"DJ Software", n:"Traktor Pro 3", d:"Native Instruments' software, famous for its advanced looping, \"Remix Decks\" (playing samples in sync), and high-quality internal effects."},
+                {c:"DJ Software", n:"VirtualDJ", d:"Highly versatile software known for its real-time stem separation capability and ability to run on almost any hardware controller, regardless of brand."},
+                {c:"DJ Software", n:"djay Pro AI (Algoriddim)", d:"Software that integrates seamlessly with streaming services and mobile devices (iPad/iPhone), featuring Neural Mix AI for separating vocals and instrumentals."},
+                {c:"Accessories & Essentials", n:"Phase DJ Controller", d:"A wireless DVS system that replaces standard needles. It sits on top of the record and sends rotation data wirelessly to the laptop, eliminating needle skipping and rumble."},
+                {c:"Accessories & Essentials", n:"Decksaver Covers", d:"Polycarbonate molded shells designed to fit specific gear models perfectly, protecting faders and knobs from dust, liquid, and impact when not in use."},
+                {c:"Accessories & Essentials", n:"Chroma Cables (DJ TechTools)", d:"High-quality, color-coded USB and audio cables with ferrite beads to reduce noise interference, helping DJs identify which cable goes to which device in dark booths."},
+                {c:"Accessories & Essentials", n:"Crane Stand Pro / Laptop Stand", d:"Elevates the laptop to eye level above the mixer, saving table space and improving ergonomics for the DJ."}
+            ],
+
+            filterResults: function() {
+                const input = document.getElementById('dj-equip-search-input').value.toLowerCase();
+                const cat = document.getElementById('dj-equip-cat-select').value;
+                const container = document.getElementById('dj-equip-results');
+                const countDisplay = document.getElementById('dj-equip-count-display');
+
+                container.innerHTML = '';
+
+                let count = 0;
+                this.database.forEach(item => {
+                    // Category Filter
+                    if (cat !== 'All' && item.c !== cat) return;
+
+                    // Text Search
+                    const matchName = item.n.toLowerCase().includes(input);
+                    const matchDesc = item.d.toLowerCase().includes(input);
+
+                    if (matchName || matchDesc) {
+                        const card = document.createElement('div');
+                        card.className = 'equip-card';
+                        card.innerHTML = `
+                            <div class="e-cat">${item.c}</div>
+                            <div class="e-name">${item.n}</div>
+                            <div class="e-desc"><strong>Function:</strong> ${item.d}</div>
+                        `;
+                        container.appendChild(card);
+                        count++;
+                    }
+                });
+
+                countDisplay.innerText = `Showing ${count} Items`;
+
+                if (count === 0) {
+                    container.innerHTML = `<div class="empty-state">No equipment found matching your criteria.</div>`;
+                }
+            },
+
+            populateCategories: function() {
+                const categories = [...new Set(this.database.map(item => item.c))];
+                const select = document.getElementById('dj-equip-cat-select');
+                // Clear existing options except for the first "All" option
+                select.length = 1;
+                categories.sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.innerText = cat;
+                    select.appendChild(option);
+                });
+            },
+
+            init: function() {
+                document.getElementById('dj-equip-count-display').innerText = 'Initializing...';
+                this.populateCategories();
+                this.filterResults();
+            }
+        };
+
+        // Initialize when the DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            window.djEquipDb.init();
+        });
+    </script>
+</div>

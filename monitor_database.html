@@ -1,0 +1,280 @@
+<!-- 
+    MONITOR SPEAKER DATABASE (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="monitor-db">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #monitor-db {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #monitor-db * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #monitor-db h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        #monitor-db .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #monitor-db input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #monitor-db input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #monitor-db select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #monitor-db select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #monitor-db .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #monitor-db .results-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column layout */
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Scrollbar styling for results */
+        #monitor-db .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #monitor-db .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #monitor-db .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #monitor-db .equip-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        #monitor-db .equip-card:hover {
+            border-color: var(--accent-color);
+        }
+
+        #monitor-db .e-cat {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 3px 8px;
+        }
+
+        #monitor-db .e-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        #monitor-db .e-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #bbb;
+        }
+        
+        #monitor-db .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #monitor-db .search-interface {
+                grid-template-columns: 1fr;
+            }
+            #monitor-db {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    <h2>Monitor Speaker Database</h2>
+
+    <div class="search-interface">
+        <input type="text" id="monitor-search-input" placeholder="Search by Brand, Model, or Description..." onkeyup="window.monitorDb.filterResults()">
+        <select id="monitor-cat-select" onchange="window.monitorDb.filterResults()">
+            <option value="All">All Brands</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="monitor-count-display">Initializing...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="monitor-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Wrap all logic in a single object to avoid global scope pollution
+        window.monitorDb = {
+            database: [
+                {c:"ADAM Audio", n:"A4V", d:"Compact 2-way active nearfield monitor designed for small spaces and immersive audio setups, featuring a rotatable X-ART tweeter."},                {c:"ADAM Audio", n:"A7V", d:"Standard 2-way active nearfield monitor for professional studios, utilizing a Multi-Layer Mineral woofer and X-ART tweeter for detailed high-frequency reproduction."},                {c:"ADAM Audio", n:"A44H", d:"Low-profile, horizontally oriented 2-way active mid-field monitor, suitable for center channel use or under-screen placement."},                {c:"ADAM Audio", n:"A77H", d:"3-way active mid-field monitor with dual woofers, designed for deeper bass extension and higher SPL in larger control rooms."},                {c:"ADAM Audio", n:"A8H", d:"3-way active mid-field monitor featuring a tri-amplified design for critical listening and mastering applications."},                {c:"ADAM Audio", n:"T5V", d:"Affordable 2-way active nearfield monitor optimized for small control rooms and home studios."},                {c:"ADAM Audio", n:"T7V", d:"2-way active nearfield monitor offering extended bass response for electronic and bass-heavy music production."},                {c:"ADAM Audio", n:"T8V", d:"2-way active nearfield monitor with an 8-inch woofer for maximum low-end extension in the T-Series."},                {c:"ADAM Audio", n:"S2V", d:"2-way active nearfield monitor from the flagship S-Series, featuring custom-built drivers and DSP engine."},                {c:"ADAM Audio", n:"S3H", d:"Dual-woofer 3-way active mid-field monitor designed for horizontal placement and high-output mastering tasks."},                {c:"ADAM Audio", n:"S3V", d:"Vertical 3-way active mid-field monitor designed for precision imaging in medium-to-large control rooms."},                {c:"ADAM Audio", n:"S5H", d:"Large main monitor designed for high-end professional studios requiring massive headroom and full-range accuracy."},                {c:"ADAM Audio", n:"S5V", d:"Vertical main monitor delivering reference-quality audio for large listening environments."},                {c:"Alesis", n:"Elevate 5 MKII", d:"Desktop studio speaker delivering clear sound for multimedia and gaming."},                {c:"Alesis", n:"M1 Active MK3", d:"Bi-amplified studio monitor known for flat frequency response and stereo imaging."},                {c:"Amphion", n:"One12", d:"Compact passive nearfield monitor designed for mobile setups and editing suites."},                {c:"Amphion", n:"One15", d:"Passive nearfield monitor known for translation accuracy and transient response in smaller mixing environments."},                {c:"Amphion", n:"One18", d:"Passive nearfield monitor offering a wider sweet spot and extended frequency response for critical mixing."},                {c:"Amphion", n:"Two15", d:"Passive monitor with dual woofers, providing increased headroom and density for mixing."},                {c:"Amphion", n:"Two18", d:"High-resolution passive nearfield/mid-field monitor, often used as a primary reference in professional mastering studios."},                {c:"Amphion", n:"BaseTwo25", d:"Bass extension system designed to transform Amphion monitors into full-range 3-way systems."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM12 Pro", d:"Compact 2-way passive nearfield monitor designed for accurate monitoring in smaller spaces."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM20ASL Pro", d:"Active 2-way nearfield monitor known for its revealing midrange and low distortion."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM25A Pro", d:"Compact 3-way active monitor featuring the legendary soft-dome midrange driver for critical vocal balancing."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM45A Pro", d:"3-way active mid-field monitor with dual bass drivers, designed for high output and extended low frequency."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM50ASL Pro", d:"Large 3-way active monitor, a standard for mastering and main monitoring duties."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM100ASL Pro", d:"High-power 3-way active main monitor for medium-to-large control rooms."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM110ASL Pro", d:"Low-profile main monitor designed for soffit mounting or free-standing use in mastering suites."},                {c:"ATC (Acoustic Transducer Company)", n:"SCM150ASL Pro", d:"Large-format 3-way active main monitor for critical listening in large acoustic spaces."},                {c:"Augspurger", n:"Solo 8", d:"Compact 2-way active main monitor bringing the legendary Augspurger mains sound to smaller footprints."},                {c:"Augspurger", n:"Solo 12MF", d:"2-way active main monitor with a 12-inch woofer and the classic wood horn for powerful mid-field monitoring."},                {c:"Augspurger", n:"Duo 8", d:"Dual 8-inch active monitor designed for midfield use with high SPL capability and deep bass."},                {c:"Augspurger", n:"Duo 12", d:"Large dual 12-inch active main monitor, a standard in top-tier hip-hop and pop studios for its massive output."},                {c:"Augspurger", n:"Treo 812", d:"3-way active monitor integrating a 12-inch sub driver for full-range performance without external subs."},                {c:"Auratone", n:"5C Super Sound Cube", d:"Passive single-driver reference monitor used for checking mono compatibility and midrange translation (the classic \"grot box\")."},                {c:"Avantone Pro", n:"MixCube Active", d:"Powered single-driver shielded monitor designed to replicate the response of consumer playback devices for translation checks."},                {c:"Avantone Pro", n:"MixCube Passive", d:"Passive version of the single-driver reference monitor."},                {c:"Avantone Pro", n:"Gauss 7", d:"Active 2-way nearfield monitor featuring a G-ART tweeter for vintage-style transient response."},                {c:"Avantone Pro", n:"CLA-10", d:"Passive 2-way nearfield monitor designed to replicate the frequency response and performance of the discontinued Yamaha NS-10M."},                {c:"Avantone Pro", n:"CLA-10A", d:"Active version of the CLA-10 with built-in amplification."},                {c:"Barefoot Sound", n:"Footprint01", d:"Active 3-way nearfield monitor featuring Dual-Force technology and MEME voice emulation."},                {c:"Barefoot Sound", n:"Footprint02", d:"Compact active 3-way nearfield monitor bringing Barefoot technology to a smaller form factor."},                {c:"Barefoot Sound", n:"Footprint03", d:"Smallest 3-way monitor in the line, utilizing SPOC technology for enhanced resolution."},                {c:"Barefoot Sound", n:"MicroMain27", d:"3.5-way active main monitor with integral subwoofers, designed to eliminate the need for separate mains and nearfields."},                {c:"Barefoot Sound", n:"MicroMain26", d:"4-way active main monitor producing hyper-accurate transparency for mastering and mixing."},                {c:"Barefoot Sound", n:"MiniMain12", d:"Large-format 4-way active main monitor for large control rooms, featuring massive headroom and extremely low distortion."},                {c:"Barefoot Sound", n:"MasterStack12", d:"Modular tower system acting as the ultimate reference main monitor for world-class facilities."},                {c:"Behringer", n:"TRUTH B1030A", d:"High-resolution active 2-way reference studio monitor with Kevlar woofer."},                {c:"Behringer", n:"TRUTH B1031A", d:"Ultra-linear active monitor with 8-inch woofer for extended bass response."},                {c:"Behringer", n:"K5", d:"Audiophile bi-amped monitor with NEKKST technology for versatile acoustic environments."},                {c:"Behringer", n:"K8", d:"8-inch bi-amped monitor designed by Keith Klawitter for reference-class performance."},                {c:"Dutch & Dutch", n:"8c", d:"High-end active cardioid monitor with DSP-controlled directivity and boundary coupling for perfect room integration and full-range response."},                {c:"Dynaudio PRO", n:"BM5 mkIII", d:"Nearfield monitor known for high efficiency and handcrafted drivers."},                {c:"Dynaudio PRO", n:"BM6A", d:"Classic active nearfield monitor revered for its punchy analog sound and electronic music suitability."},                {c:"Dynaudio PRO", n:"BM15A", d:"Large active nearfield/mid-field monitor delivering high SPL and extended bass response."},                {c:"Dynaudio PRO", n:"LYD 5", d:"Compact nearfield monitor for small setups, featuring DSP tuning and low-volume precision."},                {c:"Dynaudio PRO", n:"LYD 7", d:"Nearfield monitor balancing size and bass extension for typical home and project studios."},                {c:"Dynaudio PRO", n:"LYD 8", d:"Large nearfield monitor offering deep bass for producers who need low-end clarity without a sub."},                {c:"Dynaudio PRO", n:"LYD 48", d:"3-way active mid-field monitor offering high precision and a dedicated midrange driver."},                {c:"Dynaudio PRO", n:"Core 7", d:"High-end active nearfield monitor with digital connectivity and advanced DSP for professional broadcast and post-production."},                {c:"Dynaudio PRO", n:"Core 47", d:"Compact 3-way active monitor for professional referencing in space-constrained environments."},                {c:"Dynaudio PRO", n:"Core 59", d:"Flagship 3-way active monitor with a rotatable mid/high baffle for vertical or horizontal orientation."},                {c:"Eve Audio", n:"SC203", d:"Ultra-compact desktop monitor system with passive radiators, designed for mobile rigs and small desks."},                {c:"Eve Audio", n:"SC205", d:"2-way active monitor with SilverCone woofer, suitable for home studios."},                {c:"Eve Audio", n:"SC207", d:"2-way active monitor offering extended bass range for general mixing tasks."},                {c:"Eve Audio", n:"SC208", d:"2-way active monitor with an 8-inch woofer for maximum bass in a 2-way system."},                {c:"Eve Audio", n:"SC305", d:"3-way active monitor designed for detailed stereo imaging and surround setups."},                {c:"Eve Audio", n:"SC307", d:"3-way active monitor with dual woofers for precise midrange definition."},                {c:"Eve Audio", n:"SC3070", d:"Compact 3-way monitor optimized for mid-field precision in smaller rooms."},                {c:"Eve Audio", n:"SC4070", d:"4-way active mid-field/main monitor with dual bass drivers and rotatable mid/high section."},                {c:"Fluid Audio", n:"FX50", d:"Coaxial 2-way nearfield monitor offering point-source accuracy at an entry-level price point."},                {c:"Fluid Audio", n:"FX80", d:"8-inch coaxial monitor providing wider frequency response and better bass definition for home studios."},                {c:"Fluid Audio", n:"Image 2", d:"Professional 3-way active monitor with AMT tweeter, aluminum cone mid-range, and dual opposing woofers for a sealed-cabinet sound."},                {c:"Fluid Audio", n:"C5", d:"Classic 2-way monitor designed for budget-conscious home studio setups."},                {c:"Focal", n:"Alpha 50 Evo", d:"Affordable active nearfield monitor with Slatefiber cone for versatile tonal balance."},                {c:"Focal", n:"Alpha 65 Evo", d:"Active nearfield monitor offering deeper bass and higher volume for electronic music production."},                {c:"Focal", n:"Alpha 80 Evo", d:"Large active nearfield monitor for producers requiring substantial low-end energy."},                {c:"Focal", n:"Alpha Twin Evo", d:"Dual-woofer active monitor designed for high SPL and broad dispersion."},                {c:"Focal", n:"Shape 40", d:"Compact nearfield monitor with passive radiators, designed for placement near walls."},                {c:"Focal", n:"Shape 50", d:"Versatile nearfield monitor with Flax sandwich cone technology for acoustic transparency."},                {c:"Focal", n:"Shape 65", d:"Reference nearfield monitor for critical listening in small-to-medium rooms."},                {c:"Focal", n:"Shape Twin", d:"2.5-way active monitor combining compact size with the output of a larger system."},                {c:"Focal", n:"Solo6", d:"2-way active monitor from the ST6 line, known for transparency and \"Focus Mode\" aimed at checking translation."},                {c:"Focal", n:"Twin6", d:"2.5-way active monitor offering high SPL and stable imaging for professional mixing."},                {c:"Focal", n:"Trio6", d:"3-way active monitor that can switch to a 2-way mode (Focus mode) for comparative referencing."},                {c:"Focal", n:"Trio11 Be", d:"Large mid-field monitor with Beryllium tweeter, capable of acting as both a main and nearfield monitor."},                {c:"Focal", n:"SM9", d:"Flagship active monitor with switchable 2-way/3-way operation and passive radiator for uncompromising mastering quality."},                {c:"Genelec", n:"8010A", d:"Ultra-compact active monitor for mobile recording and broadcast vans."},                {c:"Genelec", n:"8020D", d:"Compact active nearfield monitor for OB vans and small project studios."},                {c:"Genelec", n:"8030C", d:"Active nearfield monitor, an industry standard for post-production and project studios."},                {c:"Genelec", n:"8040B", d:"Active nearfield monitor offering extended bass and higher SPL for music production."},                {c:"Genelec", n:"8050B", d:"Large active nearfield monitor delivering powerful SPL for larger control rooms."},                {c:"Genelec", n:"8320A SAM", d:"Smart Active Monitor with GLM calibration for adapting to challenging acoustic environments."},                {c:"Genelec", n:"8330A SAM", d:"Network-controlled active monitor designed for precision in digitally integrated studios."},                {c:"Genelec", n:"8340A SAM", d:"High-SPL Smart Active Monitor for demanding professional monitoring tasks."},                {c:"Genelec", n:"8350A SAM", d:"High-headroom Smart Active Monitor for accurate reference in larger rooms."},                {c:"Genelec", n:"8331A (The Ones)", d:"Ultra-compact 3-way coaxial monitor offering point-source accuracy for nearfield listening."},                {c:"Genelec", n:"8341A (The Ones)", d:"Compact 3-way coaxial monitor with uncolored imaging for professional mixing."},                {c:"Genelec", n:"8351B (The Ones)", d:"Flagship coaxial 3-way monitor providing the ultimate point-source reference for nearfield and mid-field."},                {c:"Genelec", n:"8361A (The Ones)", d:"Largest coaxial monitor in the range, offering massive headroom and dynamic range."},                {c:"Genelec", n:"1032C", d:"Updated version of the classic 2-way mid-field monitor, now with SAM calibration."},                {c:"Genelec", n:"S360A", d:"High-SPL main monitor designed for film mixing and post-production environments."},                {c:"Grimm Audio", n:"LS1", d:"Audiophile-grade active 2-way monitor (often paired with a sub unit) designed for absolute transparency and mastering applications."},                {c:"HEDD Audio (Heinz Electrodynamic Designs)", n:"Type 05 MK2", d:"Compact 2-way monitor with HEDD Lineariser integration and \"Closed or Ported\" functionality."},                {c:"HEDD Audio (Heinz Electrodynamic Designs)", n:"Type 07 MK2", d:"2-way monitor with Air Motion Transformer, offering flexibility for mixing and producing."},                {c:"HEDD Audio (Heinz Electrodynamic Designs)", n:"Type 20 MK2", d:"3-way midfield monitor in a compact cabinet, designed for full-range monitoring."},                {c:"HEDD Audio (Heinz Electrodynamic Designs)", n:"Type 30 MK2", d:"Large 3-way midfield monitor with dual woofers for high-resolution main monitoring."},                {c:"HEDD Audio (Heinz Electrodynamic Designs)", n:"Tower Mains", d:"Modular main monitoring system for mastering studios, consisting of main units and separate sub towers."},                {c:"JBL Professional", n:"305P MkII", d:"Affordable active nearfield monitor with Image Control Waveguide for a wide sweet spot."},                {c:"JBL Professional", n:"306P MkII", d:"6-inch active nearfield monitor bridging the gap between compact size and bass response."},                {c:"JBL Professional", n:"308P MkII", d:"8-inch active nearfield monitor for high-output listening and extended low end."},                {c:"JBL Professional", n:"705P", d:"Compact master reference monitor with compression driver technology for broadcast and post."},                {c:"JBL Professional", n:"708P", d:"High-output master reference monitor designed for critical multichannel monitoring."},                {c:"JBL Professional", n:"M2", d:"Master Reference Monitor, a 2-way large-format main monitor utilizing D2 compression drivers for elite studio performance."},                {c:"Kali Audio", n:"LP-6", d:"Budget-friendly active nearfield monitor with 3D imaging waveguide technology."},                {c:"Kali Audio", n:"LP-8", d:"8-inch version of the Lone Pine series, offering accurate bass monitoring at an entry-level price."},                {c:"Kali Audio", n:"IN-5", d:"3-way coaxial monitor providing point-source accuracy in a compact 5-inch format."},                {c:"Kali Audio", n:"IN-8", d:"3-way coaxial monitor with an 8-inch woofer, offering excellent transparency and midrange detail."},                {c:"Kali Audio", n:"SM-5-C", d:"Passive 3-way coaxial monitor designed for mounting flexibility and immersive audio integration."},                {c:"Kii Audio", n:"Three", d:"Revolutionary DSP-controlled monitor with multiple drivers and cardioid dispersion to eliminate room boundary interference and provide perfect time alignment."},                {c:"KRK Systems", n:"ROKIT 5 G5", d:"Popular active nearfield monitor for DJs and home studios, featuring a Kevlar woofer and DSP EQ."},                {c:"KRK Systems", n:"ROKIT 7 G5", d:"Mid-sized active monitor balancing low-end punch with clarity for beatmakers."},                {c:"KRK Systems", n:"ROKIT 8 G5", d:"Large active monitor with substantial bass output for hip-hop and electronic music."},                {c:"KRK Systems", n:"V4 S4", d:"Professional series active monitor for compact critical listening applications."},                {c:"KRK Systems", n:"V6 S4", d:"Professional active nearfield monitor with adjustable EQ for studio integration."},                {c:"KRK Systems", n:"V8 S4", d:"Large professional active monitor capable of high SPL and accurate translation."},                {c:"KRK Systems", n:"GoAux 3", d:"Portable monitor system for mobile musicians and editors on the go."},                {c:"KRK Systems", n:"GoAux 4", d:"Enhanced portable monitor system with built-in measurement microphone and Bluetooth."},                {c:"KS Digital", n:"C5-Reference", d:"Coaxial nearfield monitor with FIRTEC DSP for phase-linear playback and precise imaging."},                {c:"KS Digital", n:"C8-Reference", d:"Larger coaxial monitor offering extended bass and higher output for professional mixing tasks."},                {c:"KS Digital", n:"A200", d:"3-way active monitor designed for precise midrange and neutral tonality in critical listening environments."},                {c:"KS Digital", n:"Linemaster", d:"High-end line source monitor system for mastering studios."},                {c:"Mackie", n:"CR3-X", d:"Compact multimedia monitor for content creation and casual listening."},                {c:"Mackie", n:"CR4-X", d:"Versatile desktop monitor for video editing and home recording."},                {c:"Mackie", n:"CR5-X", d:"Multimedia monitor with increased power for more demanding home studio tasks."},                {c:"Mackie", n:"MR524", d:"Powered studio monitor with logarithmic waveguide for consistent stereo imaging."},                {c:"Mackie", n:"MR624", d:"6.5-inch powered monitor offering balanced frequency response for mixing."},                {c:"Mackie", n:"MR824", d:"8-inch powered monitor for full-range monitoring in project studios."},                {c:"Mackie", n:"HR624mk2", d:"High-resolution active studio monitor with passive radiator for tight bass response."},                {c:"Mackie", n:"HR824mk2", d:"Legendary active studio monitor known for its wide dispersion and deep low end (THX pm3 approved)."},                {c:"ME Geithain", n:"RL 906", d:"Compact coaxial active nearfield monitor, widely used in European broadcast vans for its neutrality."},                {c:"ME Geithain", n:"RL 901K", d:"Legendary 3-way cardioid main monitor that reduces rear bass radiation to simplify room acoustics in control rooms."},                {c:"ME Geithain", n:"MO-1", d:"Small 2-way coaxial monitor designed for mobile use and tight spaces without compromising accuracy."},                {c:"ME Geithain", n:"RL 944K", d:"3-way cardioid mid-field monitor designed for shorter listening distances with the \"K\" cardioid technology."},                {c:"Monkey Banana", n:"Gibbon 5", d:"Eye-catching active nearfield monitor popular for DJ setups and home studios, available in various colors."},                {c:"Monkey Banana", n:"Gibbon 8", d:"8-inch active monitor delivering punchy low end, optimized for electronic music genres."},                {c:"Monkey Banana", n:"Turbo 6", d:"Active monitor with a distinctive hexagonal shape designed to reduce internal standing waves."},                {c:"Monkey Banana", n:"Lemur 5", d:"Modeling monitor capable of emulating the frequency response of other famous speakers via built-in presets."},                {c:"M-Audio", n:"BX3", d:"Compact multimedia reference monitor designed for live streaming and podcasting."},                {c:"M-Audio", n:"BX4", d:"Multimedia monitor with a larger driver for content creation and gaming."},                {c:"M-Audio", n:"BX5 D3", d:"2-way active studio monitor with Kevlar woofer, offering accurate response for music production."},                {c:"M-Audio", n:"BX8 D3", d:"8-inch active studio monitor providing deep bass and high output for larger mixing environments."},                {c:"M-Audio", n:"Forty Sixty", d:"New generation 6.5-inch active monitor with DSP crossover and Bluetooth streaming for creators."},                {c:"M-Audio", n:"Forty Eighty", d:"New generation 8-inch active monitor delivering high power and extended low end."},                {c:"Neumann", n:"KH 80 DSP", d:"Ultra-compact active monitor with DSP engine for network control and alignment."},                {c:"Neumann", n:"KH 120 II", d:"Reference-class bi-amplified nearfield monitor with exceptional linearity and transient response."},                {c:"Neumann", n:"KH 150", d:"Bi-amplified nearfield monitor filling the gap between small nearfields and midfields, with deep bass extension."},                {c:"Neumann", n:"KH 310 A", d:"3-way active nearfield/mid-field monitor with a sealed cabinet design for extremely fast transient response."},                {c:"Neumann", n:"KH 420", d:"Large 3-way active mid-field/main monitor for demanding professional studios."},                {c:"Ocean Way Audio", n:"HR4", d:"2-way active monitor with a distinct 100-degree dispersion horn for a massive sweet spot and accurate imaging."},                {c:"Ocean Way Audio", n:"HR5", d:"Compact 2-way monitor bringing the Ocean Way horn technology and high definition to nearfield applications."},                {c:"Ocean Way Audio", n:"Pro2A", d:"Trapezoidal active nearfield monitor designed for accurate time alignment and punchy dynamics."},                {c:"Ocean Way Audio", n:"Pro3", d:"2-way active monitor offering high definition for critical listening and detailed production work."},                {c:"PMC (Professional Monitor Company)", n:"result6", d:"Active 2-way nearfield monitor introducing PMC's ATL technology at an accessible point."},                {c:"PMC (Professional Monitor Company)", n:"Twotwo.5", d:"Compact active nearfield monitor with digital connectivity and ATL bass loading."},                {c:"PMC (Professional Monitor Company)", n:"Twotwo.6", d:"Mid-sized active monitor for critical reference in professional environments."},                {c:"PMC (Professional Monitor Company)", n:"Twotwo.8", d:"Large active nearfield monitor with powerful dynamics and deep bass extension."},                {c:"PMC (Professional Monitor Company)", n:"IB1S-AIII", d:"Active 3-way mid-field monitor used widely in mastering and film scoring."},                {c:"PMC (Professional Monitor Company)", n:"IB2S-A", d:"High-resolution 3-way active monitor for mastering and critical quality control."},                {c:"PMC (Professional Monitor Company)", n:"MB2S-XBD-A", d:"Twin-cabinet active main monitor system for high-SPL reference monitoring."},                {c:"PMC (Professional Monitor Company)", n:"BB6-XBD-A", d:"Massive active main monitor system for the largest control rooms in the world."},                {c:"PMC (Professional Monitor Company)", n:"PMC6", d:"Active 2-way nearfield monitor with custom drivers and DSP."},                {c:"PMC (Professional Monitor Company)", n:"PMC6-2", d:"Active 3-way mid-field monitor designed for high-end mixing and mastering."},                {c:"PMC (Professional Monitor Company)", n:"PMC8-2", d:"Large 3-way active mid-field/main monitor for maximum definition and power."},                {c:"PreSonus", n:"Eris E3.5", d:"Compact media reference monitor for video editing and gaming."},                {c:"PreSonus", n:"Eris E4.5", d:"Affordable monitor for entry-level home recording setups."},                {c:"PreSonus", n:"Eris E5 XT", d:"Active nearfield monitor with EBM waveguide for a wide listening sweet spot."},                {c:"PreSonus", n:"Eris E7 XT", d:"2-way monitor offering extended low frequencies for larger home studios."},                {c:"PreSonus", n:"Eris E8 XT", d:"8-inch active monitor providing high volume and deep bass for budget-conscious producers."},                {c:"PreSonus", n:"Eris Pro 6", d:"Coaxial active monitor designed for detailed spatial imaging and Dolby Atmos setups."},                {c:"PreSonus", n:"Eris Pro 8", d:"Coaxial active monitor with higher output for professional mixing environments."},                {c:"PreSonus", n:"R65 V2", d:"Active monitor with Air Motion Transformer (AMT) tweeter for transparent high-frequency response."},                {c:"PreSonus", n:"R80 V2", d:"Large active AMT monitor for detailed mixing with extended low end."},                {c:"PreSonus", n:"Sceptre S6", d:"Coaxial monitor utilizing DSP for time-alignment and point-source accuracy."},                {c:"PreSonus", n:"Sceptre S8", d:"Larger coaxial monitor with high headroom and precise transient response."},                {c:"PSI Audio", n:"A14-M", d:"Compact broadcast monitor known for extreme phase accuracy."},                {c:"PSI Audio", n:"A17-M", d:"Nearfield monitor designed for critical mastering and recording applications."},                {c:"PSI Audio", n:"A21-M", d:"High-power nearfield monitor for precision mixing."},                {c:"PSI Audio", n:"A23-M", d:"3-way mid-field monitor featuring a rotatable baffle and handcrafted Swiss design."},                {c:"PSI Audio", n:"A25-M", d:"Flagship 3-way main monitor for mastering studios requiring absolute transparency."},                {c:"Quested", n:"S7R", d:"Active 2-way nearfield monitor known for its warm, non-fatiguing sound and midrange clarity."},                {c:"Quested", n:"S8R", d:"Active 2-way monitor with deeper bass extension, widely used in film scoring and production."},                {c:"Quested", n:"V2108", d:"High-performance active monitor, the modern evolution of the classic VS2108, known for its punch and detail."},                {c:"Quested", n:"V3110", d:"3-way active mid-field monitor with immense power and clarity, designed for main monitoring duties in larger rooms."},                {c:"ReProducer Audio Labs", n:"Epic 5", d:"Unique active nearfield monitor with a passive radiator on the bottom and a spike-stand design for isolation and transient speed."},                {c:"ReProducer Audio Labs", n:"Epic 55", d:"Mid-field tower monitor with dual woofers and passive radiators for high-impact full-range sound."},                {c:"ReProducer Audio Labs", n:"Epic 4", d:"Compact version of the Epic series, designed for smaller setups and immersive audio arrays."},                {c:"Tannoy", n:"Reveal 402", d:"Ultra-compact active monitor with a small footprint for desktop editing."},                {c:"Tannoy", n:"Reveal 502", d:"Popular active nearfield monitor known for its \"Reveal\" sound and wide sweet spot."},                {c:"Tannoy", n:"Reveal 802", d:"Large active monitor providing massive soundstage and bass for rock and hip-hop mixing."},                {c:"Tannoy", n:"Gold 5", d:"Premium nearfield monitor with Dual Concentric driver technology for point-source accuracy."},                {c:"Tannoy", n:"Gold 7", d:"Mid-sized Dual Concentric monitor offering defined bass and articulate mids."},                {c:"Tannoy", n:"Gold 8", d:"Large Dual Concentric monitor delivering powerful dynamics and precise imaging."},                {c:"Unity Audio", n:"The Rock mkIII", d:"Sealed-cabinet active 2-way monitor with a ribbon tweeter, known for brutally honest transient response and tight bass."},                {c:"Unity Audio", n:"The Boulder mkIII", d:"3-way active monitor with a coaxial mid/high driver and dual woofers for critical mixing and mastering."},                {c:"Unity Audio", n:"Mini Rock", d:"Compact sealed nearfield monitor for mobile recording and small control rooms, maintaining the \"sealed\" transient characteristics."},                {c:"Yamaha", n:"HS3", d:"Compact powered monitor for space-constrained home studios and editing."},                {c:"Yamaha", n:"HS4", d:"Slightly larger compact monitor for desktop content creation."},                {c:"Yamaha", n:"HS5", d:"2-way active nearfield monitor, an industry standard for checking mix translation in small rooms."},                {c:"Yamaha", n:"HS7", d:"2-way active monitor balancing size and bass response for project studios."},                {c:"Yamaha", n:"HS8", d:"2-way active monitor with 8-inch woofer, a standard for electronic music and full-range mixing."},                {c:"Yamaha", n:"MSP3A", d:"Compact reference monitor for post-production and electronic musical instruments."},                {c:"Yamaha", n:"MSP5 Studio", d:"Bi-amplified monitor designed for precision mastering and broadcast environments."},                {c:"Yamaha", n:"NS-10M (Legacy)", d:"Passive nearfield monitor, historically the most famous \"real world\" reference speaker for mixing rock and pop."}            ],            
+            parseTxtData: function(text) {
+                const lines = text.split(/\r?\n/);
+                const db = [];
+                let currentCategory = "";
+
+                lines.forEach(line => {
+                    const trimmedLine = line.trim();
+                    if (!trimmedLine) return;
+
+                    // Check if the line is a category (no indentation)
+                    if (line === trimmedLine && !line.startsWith('-')) {
+                        currentCategory = trimmedLine;
+                    } else if (trimmedLine.startsWith('-')) { // Check if it's an item
+                        const itemLine = trimmedLine.substring(1).trim();
+                        const parts = itemLine.split(' - ');
+                        const name = parts[0];
+                        const description = parts.slice(1).join(' - ');
+                        
+                        db.push({
+                            c: currentCategory,
+                            n: name,
+                            d: description
+                        });
+                    }
+                });
+                return db;
+            },
+
+            filterResults: function() {
+                const input = document.getElementById('monitor-search-input').value.toLowerCase();
+                const cat = document.getElementById('monitor-cat-select').value;
+                const container = document.getElementById('monitor-results');
+                const countDisplay = document.getElementById('monitor-count-display');
+
+                container.innerHTML = '';
+
+                let count = 0;
+                this.database.forEach(item => {
+                    // Category/Brand Filter
+                    if (cat !== 'All' && item.c !== cat) return;
+
+                    // Text Search
+                    const matchName = item.n.toLowerCase().includes(input);
+                    const matchDesc = item.d.toLowerCase().includes(input);
+                    const matchCat = item.c.toLowerCase().includes(input);
+
+                    if (matchName || matchDesc || matchCat) {
+                        const card = document.createElement('div');
+                        card.className = 'equip-card';
+                        card.innerHTML = `
+                            <div class="e-cat">${item.c}</div>
+                            <div class="e-name">${item.n}</div>
+                            <div class="e-desc">${item.d}</div>
+                        `;
+                        container.appendChild(card);
+                        count++;
+                    }
+                });
+
+                countDisplay.innerText = `Showing ${count} Items`;
+
+                if (count === 0) {
+                    container.innerHTML = `<div class="empty-state">No monitors found matching your criteria.</div>`;
+                }
+            },
+
+            populateCategories: function() {
+                const categories = [...new Set(this.database.map(item => item.c))];
+                const select = document.getElementById('monitor-cat-select');
+                select.length = 1; // Clear old options
+                categories.sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.innerText = cat;
+                    select.appendChild(option);
+                });
+            },
+
+            init: function() {
+                // This function is now synchronous
+                this.populateCategories();
+                this.filterResults();
+            }
+        };
+
+        // Initialize when the DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            window.monitorDb.init();
+        });
+    </script>
+</div>

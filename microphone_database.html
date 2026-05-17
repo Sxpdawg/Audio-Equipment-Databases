@@ -1,0 +1,257 @@
+<!-- 
+    MICROPHONE DATABASE (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="mic-equip-db">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #mic-equip-db {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #mic-equip-db * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #mic-equip-db h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        #mic-equip-db .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #mic-equip-db input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #mic-equip-db input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #mic-equip-db select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #mic-equip-db select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #mic-equip-db .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #mic-equip-db .results-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column layout */
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Scrollbar styling for results */
+        #mic-equip-db .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #mic-equip-db .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #mic-equip-db .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #mic-equip-db .equip-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        #mic-equip-db .equip-card:hover {
+            border-color: var(--accent-color);
+        }
+
+        #mic-equip-db .e-cat {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 3px 8px;
+        }
+
+        #mic-equip-db .e-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        #mic-equip-db .e-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #bbb;
+        }
+        
+        #mic-equip-db .e-desc strong {
+             color: var(--text-color);
+             font-weight: 400;
+        }
+
+        #mic-equip-db .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #mic-equip-db .search-interface {
+                grid-template-columns: 1fr;
+            }
+            #mic-equip-db {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    <h2>Microphone Database</h2>
+
+    <div class="search-interface">
+        <input type="text" id="mic-equip-search-input" placeholder="Search by Name or Description..." onkeyup="window.micEquipDb.filterResults()">
+        <select id="mic-equip-cat-select" onchange="window.micEquipDb.filterResults()">
+            <option value="All">All Categories</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="mic-equip-count-display">Initializing...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="mic-equip-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Wrap all logic in a single object to avoid global scope pollution
+        window.micEquipDb = {
+            database: [
+                {c:"Dynamic Microphones (Moving Coil)", n:"Shure SM58", d:"The global standard for live vocal performance. It features a built-in spherical wind and pop filter and a frequency response tailored to brighten vocals and reduce proximity effect."},                {c:"Dynamic Microphones (Moving Coil)", n:"Shure SM57", d:"The industry standard for snare drums and guitar cabinets. Its contoured frequency response provides clean instrumental reproduction and rich vocal pickup at close range."},                {c:"Dynamic Microphones (Moving Coil)", n:"Sennheiser e835", d:"A lead vocal stage microphone designed to cut through high on-stage levels. It has a uniform frequency pick-up pattern that maintains signal quality when moving on and off axis."},                {c:"Dynamic Microphones (Moving Coil)", n:"Sennheiser MD 421-II", d:"A versatile large-diaphragm dynamic mic with a 5-position bass roll-off switch. It is a go-to choice for toms, percussion, guitar cabs, and broadcast vocals."},                {c:"Dynamic Microphones (Moving Coil)", n:"Telefunken M80", d:"A modern dynamic mic designed to sound like a condenser. It offers a wider frequency response and higher SPL capabilities, providing \"hi-fi\" sound for live vocals and snare drums."},                {c:"Dynamic Microphones (Moving Coil)", n:"Sennheiser e609 Silver", d:"A side-address instrument microphone designed specifically to hang flat against guitar amplifier cabinets, eliminating the need for a stand."},                {c:"Dynamic Microphones (Moving Coil)", n:"Audix i5", d:"An all-purpose instrument microphone often used as a brighter, punchier alternative to the SM57 on snare drums and electric guitar cabinets."},                {c:"Dynamic Microphones (Moving Coil)", n:"Beyerdynamic M 88 TG", d:"A high-output dynamic microphone famous for its deep bass response, making it excellent for kick drums, bass amps, and brass instruments."},                {c:"Dynamic Microphones (Moving Coil)", n:"Sennheiser e906", d:"A premium guitar cabinet microphone with a switchable presence filter (bright, normal, smooth) to tailor the tone directly at the source."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Neumann U 87 Ai", d:"Widely considered the most famous studio microphone in the world. It offers three polar patterns (Omni, Cardioid, Figure-8) and is the reference standard for voice-overs and commercial vocal recordings."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"AKG C414 XLII", d:"A multi-pattern reference microphone famous for its presence boost and spatial reproduction. It offers nine selectable polar patterns, making it incredibly versatile."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Audio-Technica AT2020", d:"An essential entry-level studio condenser that brings professional audio standards to home studios. It handles high SPLs and offers a wide dynamic range."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Rode NT1 (Gen 5)", d:"Known for its ultra-low self-noise and dual-output (XLR and USB) capability. It delivers a warm, round sound ideal for vocals."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Aston Origin", d:"A unique cardioid condenser with a built-in mesh pop filter and a direct-to-stand mounting system. It is known for a smooth, natural sound on acoustic guitars."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Warm Audio WA-87 R2", d:"A faithful reproduction of the vintage U87 circuit, offering the classic 1960s/70s studio sound at a more accessible price point."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Lewitt LCT 440 PURE", d:"A modern condenser with a 1-inch sensor that focuses on pure, technical precision and clarity, minimizing coloration for modern pop production."},                {c:"Large Diaphragm Condenser Microphones (Solid State)", n:"Mojave Audio MA-201fet", d:"Designed by David Royer, this solid-state condenser offers warm, rich mids often associated with tube mics, but with the faster transient response of a FET circuit."},                {c:"Tube Condenser Microphones (Valve)", n:"Sony C-800G", d:"Utilizes a dedicated cooling system (Peltier device) to minimize noise. It is the gold standard for modern pop and hip-hop vocals due to its silky, airy high-end presence."},                {c:"Tube Condenser Microphones (Valve)", n:"Telefunken ELA M 251E", d:"One of the most revered vintage recreations in history. It offers a legendary, smooth top end and massive low end, often cited as the \"Holy Grail\" of vocal mics."},                {c:"Tube Condenser Microphones (Valve)", n:"Manley Reference Cardioid", d:"A modern classic known for its bright, forward pop sound (\"The Ref C\"). It provides a \"finished\" vocal sound right out of the mic, popular in top 40 production."},                {c:"Tube Condenser Microphones (Valve)", n:"Avantone CV-12", d:"An accessible tube microphone famously used for pop vocals (e.g., Taylor Swift). It offers 9 polar patterns and a vintage-style warmth."},                {c:"Tube Condenser Microphones (Valve)", n:"Warm Audio WA-47", d:"A vacuum tube condenser based on the classic '47' microphone used by Sinatra and The Beatles. It provides a dark, thick, and authoritative vocal tone."},                {c:"Small Diaphragm Condenser Microphones (SDC)", n:"Neumann KM 184", d:"The standard for recording acoustic guitar and percussion. It provides a very uncolored, authentic sound with excellent rear rejection."},                {c:"Small Diaphragm Condenser Microphones (SDC)", n:"Shure SM81", d:"A flat-response microphone often used for overheads and acoustic instruments. Features a 3-position low-frequency switch to control proximity effect."},                {c:"Small Diaphragm Condenser Microphones (SDC)", n:"Sennheiser MKH 50", d:"A super-cardioid condenser designed for spot-capturing instruments or dialogue indoors. It offers high rejection of lateral sound."},                {c:"Small Diaphragm Condenser Microphones (SDC)", n:"Rode NT5", d:"A popular \"pencil\" mic often sold in matched pairs. It delivers a crisp and bright sound, perfect for stereo drum overheads."},                {c:"Small Diaphragm Condenser Microphones (SDC)", n:"Earthworks SR314", d:"A handheld vocal condenser designed to bring \"studio quality\" to the stage, with an incredibly fast diaphragm that captures micro-details of a performance."},                {c:"Small Diaphragm Condenser Microphones (SDC)", n:"Oktava MK-012", d:"A modular microphone system where the capsules (Omni, Cardioid, Hypercardioid) can be swapped out. Famous for its dark, vintage tone on acoustic film dialogue."},                {c:"Ribbon Microphones", n:"Royer R-121", d:"The modern standard for ribbon mics. Can handle high SPLs and is famously paired with electric guitar amps to smooth out harsh distortion."},                {c:"Ribbon Microphones", n:"Coles 4038", d:"A BBC-designed mic known for its massive bottom end and \"dark,\" velvety texture. A favorite for drum overheads and brass."},                {c:"Ribbon Microphones", n:"AEA R44C", d:"A faithful replica of the classic RCA 44 from the 1930s. Provides the authentic, thick, vintage sound heard on classic crooner recordings."},                {c:"Ribbon Microphones", n:"Beyerdynamic M 160", d:"A unique double-ribbon microphone with a Hypercardioid pattern (unusual for ribbons), making it excellent for focusing on guitar amps or drums without picking up the whole room."},                {c:"Ribbon Microphones", n:"sE Electronics Voodoo VR1", d:"A passive ribbon mic featuring a patented mechanical device that extends the frequency response to 20kHz, giving it more \"air\" than traditional ribbons."},                {c:"Broadcast & Podcast Microphones", n:"Shure SM7B", d:"A legendary broadcasting mic with a flat, wide-range frequency response and electromagnetic shielding. The standard for high-end podcasting."},                {c:"Broadcast & Podcast Microphones", n:"Electro-Voice RE20", d:"Famous for \"Variable-D\" technology which eliminates proximity effect, ensuring consistent sound even if the talent moves around."},                {c:"Broadcast & Podcast Microphones", n:"Shure MV7+", d:"A hybrid XLR/USB mic with built-in DSP for auto-leveling voices, designed specifically for streamers."},                {c:"Broadcast & Podcast Microphones", n:"Heil Sound PR 40", d:"A dynamic mic with a massive frequency range that sounds like a condenser. It is a favorite in commercial radio for its articulated bottom end."},                {c:"Broadcast & Podcast Microphones", n:"Rode PodMic", d:"A broadcast-grade dynamic microphone optimized for speech applications, featuring an internal pop filter and shock mounting system."},                {c:"Modeling Microphones", n:"Slate Digital ML-1", d:"A large-diaphragm condenser with an ultra-linear response. When used with the VMR software, it can sound like a U47, C12, or 251 in real-time."},                {c:"Modeling Microphones", n:"Universal Audio Sphere DLX", d:"A stereo modeling microphone that records sound from the front and back separately. This allows the user to change the polar pattern and proximity effect after recording."},                {c:"Kick Drum & Low Frequency Microphones", n:"AKG D112 MKII", d:"\"The Egg.\" Enhances bass frequencies while maintaining a presence peak at 4kHz to let the kick \"click\" cut through."},                {c:"Kick Drum & Low Frequency Microphones", n:"Shure Beta 52A", d:"Delivers studio-quality low-end punch even at extremely high sound pressure levels."},                {c:"Kick Drum & Low Frequency Microphones", n:"Audix D6", d:"Pre-EQ'd with a massive scoop in the mid-range and boosted highs/lows, providing a \"ready-to-mix\" modern metal/rock kick sound instantly."},                {c:"Kick Drum & Low Frequency Microphones", n:"Solomon LoFReQ", d:"A \"Sub-Kick\" mic using a reversed speaker cone to capture ultra-low sub-frequencies (below 50Hz)."},                {c:"Kick Drum & Low Frequency Microphones", n:"Yamaha SKRM-100 Subkick (Legacy/Industry Ref)", d:"The original sub-frequency capture device using a 6.5-inch speaker driver."},                {c:"Shotgun & Location Microphones", n:"Sennheiser MKH 416", d:"The industry standard for film, TV, and outdoor location recording. Almost immune to humidity."},                {c:"Shotgun & Location Microphones", n:"Rode NTG3", d:"A precision broadcast-grade shotgun designed to withstand adverse environments."},                {c:"Shotgun & Location Microphones", n:"Deity S-Mic 2", d:"A professional shotgun mic featuring a brass body and superior off-axis coloration rejection, often used as a budget-friendly alternative to the 416."},                {c:"Measurement Microphones", n:"Earthworks M30", d:"A laboratory-grade reference microphone used for measuring sound system responses and room acoustics with extreme accuracy."},                {c:"Measurement Microphones", n:"Behringer ECM8000", d:"An affordable linear response microphone used for RTA (Real Time Analysis) and room tuning applications."},                {c:"Measurement Microphones", n:"Sonarworks SoundID Reference Mic", d:"Specifically calibrated to work with Sonarworks software to measure speaker response and create correction profiles for studio monitors."}            ],
+
+            filterResults: function() {
+                const input = document.getElementById('mic-equip-search-input').value.toLowerCase();
+                const cat = document.getElementById('mic-equip-cat-select').value;
+                const container = document.getElementById('mic-equip-results');
+                const countDisplay = document.getElementById('mic-equip-count-display');
+
+                container.innerHTML = '';
+
+                let count = 0;
+                this.database.forEach(item => {
+                    // Category Filter
+                    if (cat !== 'All' && item.c !== cat) return;
+
+                    // Text Search
+                    const matchName = item.n.toLowerCase().includes(input);
+                    const matchDesc = item.d.toLowerCase().includes(input);
+
+                    if (matchName || matchDesc) {
+                        const card = document.createElement('div');
+                        card.className = 'equip-card';
+                        card.innerHTML = `
+                            <div class="e-cat">${item.c}</div>
+                            <div class="e-name">${item.n}</div>
+                            <div class="e-desc"><strong>Function:</strong> ${item.d}</div>
+                        `;
+                        container.appendChild(card);
+                        count++;
+                    }
+                });
+
+                countDisplay.innerText = `Showing ${count} Items`;
+
+                if (count === 0) {
+                    container.innerHTML = `<div class="empty-state">No equipment found matching your criteria.</div>`;
+                }
+            },
+
+            populateCategories: function() {
+                const categories = [...new Set(this.database.map(item => item.c))];
+                const select = document.getElementById('mic-equip-cat-select');
+                // Clear existing options except for the first "All" option
+                select.length = 1;
+                categories.sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.innerText = cat;
+                    select.appendChild(option);
+                });
+            },
+
+            init: function() {
+                this.populateCategories();
+                this.filterResults();
+            }
+        };
+
+        // Initialize when the DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            window.micEquipDb.init();
+        });
+    </script>
+</div>

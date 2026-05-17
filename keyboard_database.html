@@ -1,0 +1,451 @@
+<!-- 
+    KEYBOARD & SYNTH DATABASE (EMBED VERSION)
+    Scoped Styles to prevent website disruption.
+-->
+<div id="keyboard-db">
+    <!-- Font Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Scoped styles */
+        #keyboard-db {
+            --bg-color: #000000;
+            --text-color: #FFFFFF;
+            --accent-color: #FF0000;
+            --secondary-bg: #111111;
+            --border-color: #333333;
+            
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Mono', monospace;
+            padding: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid var(--text-color);
+            box-sizing: border-box;
+        }
+
+        #keyboard-db * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        #keyboard-db h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            color: var(--text-color);
+        }
+
+        #keyboard-db .search-interface {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        #keyboard-db input[type="text"] {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        #keyboard-db input[type="text"]:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #keyboard-db select {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #keyboard-db select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        #keyboard-db .stats-bar {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #keyboard-db .results-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column layout */
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Scrollbar styling for results */
+        #keyboard-db .results-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #keyboard-db .results-grid::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        #keyboard-db .results-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+        }
+
+        #keyboard-db .equip-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        #keyboard-db .equip-card:hover {
+            border-color: var(--accent-color);
+        }
+
+        #keyboard-db .e-cat {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 3px 8px;
+        }
+
+        #keyboard-db .e-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        #keyboard-db .e-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #bbb;
+        }
+        
+        #keyboard-db .e-desc strong {
+             color: var(--text-color);
+             font-weight: 700;
+        }
+
+        #keyboard-db .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #555;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            #keyboard-db .search-interface {
+                grid-template-columns: 1fr;
+            }
+            #keyboard-db {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    <h2>Keyboard & Synth Database</h2>
+
+    <div class="search-interface">
+        <input type="text" id="keyboard-search-input" placeholder="Search by Name or Description..." onkeyup="window.keyboardDb.filterResults()">
+        <select id="keyboard-cat-select" onchange="window.keyboardDb.filterResults()">
+            <option value="All">All Categories</option>
+        </select>
+    </div>
+
+    <div class="stats-bar">
+        <span id="keyboard-count-display">Initializing...</span>
+        <span>mixindabox Database</span>
+    </div>
+
+    <div id="keyboard-results" class="results-grid">
+        <!-- Results injected here -->
+    </div>
+
+    <script>
+        // Wrap all logic in a single object to avoid global scope pollution
+        window.keyboardDb = {
+            database: [
+                // 1. Hardware Synthesizers
+                {c:"Hardware Synthesizers", n:"Moog Minimoog Model D", d:"The legendary monophonic analog synth; famous for its fat, warm bass and creamy leads."},
+                {c:"Hardware Synthesizers", n:"Moog Grandmother", d:"A semi-modular analog synth with a spring reverb; great for vintage tones and patching."},
+                {c:"Hardware Synthesizers", n:"Moog Matriarch", d:"A 4-note paraphonic semi-modular synth with stereo analog delay; creates complex, swirling psychedelic textures."},
+                {c:"Hardware Synthesizers", n:"Moog Subsequent 37", d:"A paraphonic analog synth with heavy overdrive; the modern standard for aggressive bass and funk leads."},
+                {c:"Hardware Synthesizers", n:"Moog Taurus III", d:"A foot-pedal bass synthesizer; produces massive, earth-shaking low frequencies."},
+                {c:"Hardware Synthesizers", n:"Sequential Prophet-5", d:"A legendary polyphonic analog synth; defines the sound of 80s brass, strings, and pads."},
+                {c:"Hardware Synthesizers", n:"Sequential Prophet-6", d:"A modern version of the Prophet-5 with built-in effects and a high-pass filter."},
+                {c:"Hardware Synthesizers", n:"Sequential Prophet X", d:"A hybrid synth combining deep sampling with analog synthesis for cinematic sound design."},
+                {c:"Hardware Synthesizers", n:"Sequential Trigon-6", d:"An analog poly-synth featuring three oscillators and a ladder filter for a punchy, aggressive tone."},
+                {c:"Hardware Synthesizers", n:"Sequential OB-6", d:"A collaboration with Tom Oberheim; known for its fizzy, wide, SEM-filter sound."},
+                {c:"Hardware Synthesizers", n:"Oberheim OB-X8", d:"The authentic reissue of the classic Oberheim sound; capable of massive, lush analog pads."},
+                {c:"Hardware Synthesizers", n:"Roland Jupiter-8", d:"A vintage flagship analog poly-synth; famous for its rich, discrete circuitry and split-keyboard sounds."},
+                {c:"Hardware Synthesizers", n:"Roland Juno-106", d:"A classic 6-voice analog synth; beloved for its simple interface and signature chorus."},
+                {c:"Hardware Synthesizers", n:"Roland Juno-60", d:"Similar to the 106 but punchier; known for fast envelopes and arpeggios."},
+                {c:"Hardware Synthesizers", n:"Roland SH-101", d:"A monophonic synth with a slider interface; iconic for techno basslines and leads."},
+                {c:"Hardware Synthesizers", n:"Roland D-50", d:"A digital synth that defined the late 80s; mixes samples with synthesis for airy, bell-like tones."},
+                {c:"Hardware Synthesizers", n:"Roland JD-800", d:"A digital synth with a massive slider-laden interface; known for crystalline, complex textures."},
+                {c:"Hardware Synthesizers", n:"Roland Fantom 6/7/8", d:"A modern workstation flagship; combines multiple synth engines, sampling, and sequencing."},
+                {c:"Hardware Synthesizers", n:"Yamaha DX7", d:"The first major FM synth; known for glassy electric pianos and metallic basses."},
+                {c:"Hardware Synthesizers", n:"Yamaha CS-80", d:"A massive vintage poly-synth with polyphonic aftertouch; known for the Blade Runner soundtrack."},
+                {c:"Hardware Synthesizers", n:"Yamaha Montage M", d:"A powerhouse workstation with FM-X and AWM2 engines for realistic and synthetic sounds."},
+                {c:"Hardware Synthesizers", n:"Yamaha Reface CS", d:"A portable virtual analog synth; models classic Yamaha control synthesizers."},
+                {c:"Hardware Synthesizers", n:"Yamaha Reface DX", d:"A portable FM synthesizer with a touch-strip interface for editing."},
+                {c:"Hardware Synthesizers", n:"Korg MS-20", d:"A semi-modular mono synth; famous for its screaming, distorted filters and patch bay."},
+                {c:"Hardware Synthesizers", n:"Korg Polysix", d:"A vintage analog poly-synth; known for dark, moody strings and ensemble effects."},
+                {c:"Hardware Synthesizers", n:"Korg Wavestation", d:"A digital synth using 'wave sequencing' to create evolving rhythmic textures."},
+                {c:"Hardware Synthesizers", n:"Korg Kronos / Nautilus", d:"The industry-standard workstation for live touring; features 9 distinct sound engines."},
+                {c:"Hardware Synthesizers", n:"Korg Minilogue XD", d:"A popular hybrid poly-synth; mixes analog voices with a user-programmable digital oscillator."},
+                {c:"Hardware Synthesizers", n:"Korg opsix", d:"An 'altered' FM synth; makes frequency modulation accessible with faders and visual feedback."},
+                {c:"Hardware Synthesizers", n:"Korg microKORG", d:"A compact virtual analog synth with a vocoder; one of the best-selling synths of all time."},
+                {c:"Hardware Synthesizers", n:"Korg ARP Odyssey", d:"A duophonic analog reissue; known for biting, cutting leads and sync sounds."},
+                {c:"Hardware Synthesizers", n:"Arp 2600", d:"A legendary semi-modular synth; famous for sound design (R2-D2) and stable oscillators."},
+                {c:"Hardware Synthesizers", n:"Access Virus TI2", d:"The standard virtual analog synth for Trance and DnB; known for massive supersaw stacks."},
+                {c:"Hardware Synthesizers", n:"Nord Lead 4 / A1", d:"A performance synth; known for its 'wooden' pitch stick and cutting digital sound."},
+                {c:"Hardware Synthesizers", n:"Nord Stage 4", d:"The ultimate stage keyboard; combines piano, organ, and synth engines in a rugged chassis."},
+                {c:"Hardware Synthesizers", n:"Nord Wave 2", d:"A performance synthesizer that combines samples, FM, and virtual analog synthesis."},
+                {c:"Hardware Synthesizers", n:"Waldorf Iridium / Quantum", d:"A high-end synth for granular and wavetable synthesis; creates futuristic textures."},
+                {c:"Hardware Synthesizers", n:"Waldorf Blofeld", d:"A compact module; delivers cold, gritty digital sounds and deep modulation."},
+                {c:"Hardware Synthesizers", n:"ASM Hydrasynth", d:"A wave-morphing digital synth with polyphonic aftertouch; offers incredibly deep sound design."},
+                {c:"Hardware Synthesizers", n:"Arturia PolyBrute", d:"An analog morphing synth; features a 3D 'Morphée' controller to blend patches."},
+                {c:"Hardware Synthesizers", n:"Arturia MatrixBrute", d:"A massive mono-synth with a huge button grid for complex modular-style routing."},
+                {c:"Hardware Synthesizers", n:"Arturia MicroFreak", d:"A hybrid synth with a touch-plate keyboard; perfect for experimental and glitchy sounds."},
+                {c:"Hardware Synthesizers", n:"Arturia MiniFreak", d:"A polyphonic version of the MicroFreak with a traditional keyboard and built-in effects."},
+                {c:"Hardware Synthesizers", n:"Novation Peak", d:"An 8-voice desktop poly-synth; combines high-res digital oscillators with analog filters."},
+                {c:"Hardware Synthesizers", n:"Novation Summit", d:"A 16-voice keyboard version of the Peak; allows for splitting and layering two sounds."},
+                {c:"Hardware Synthesizers", n:"Novation Bass Station II", d:"A mono-synth optimized for bass; features a sub-oscillator and distortion."},
+                {c:"Hardware Synthesizers", n:"Behringer DeepMind 12", d:"A 12-voice analog poly-synth inspired by the Juno-106; feature-rich and affordable."},
+                {c:"Hardware Synthesizers", n:"Behringer Model D", d:"An affordable analog clone of the Minimoog in a desktop format."},
+                {c:"Hardware Synthesizers", n:"Behringer Neutron", d:"A semi-modular analog synth; features a red chassis and massive patch bay."},
+                {c:"Hardware Synthesizers", n:"Behringer 2600", d:"A rack-mount clone of the ARP 2600."},
+                {c:"Hardware Synthesizers", n:"Elektron Digitone", d:"A digital FM synth groovebox; simplifies FM into a track-based sequencer."},
+                {c:"Hardware Synthesizers", n:"Elektron Analog Four MKII", d:"A 4-voice analog synth with a powerful step sequencer."},
+                {c:"Hardware Synthesizers", n:"UDO Super 6", d:"A 'binaural' hybrid synth; uses stereo signal paths for wide, spatial sounds."},
+                {c:"Hardware Synthesizers", n:"PWM Malevolent", d:"A semi-modular analog synth with a joystick; known for aggressive, unruly tones."},
+                {c:"Hardware Synthesizers", n:"Erica Synths Syntrx", d:"A modern version of the EMS Synthi; features a digital patch matrix for experimental drones."},
+                {c:"Hardware Synthesizers", n:"Soma Laboratory Lyra-8", d:"An organismic drone synth; uses touch sensors to create non-linear, chaotic textures."},
+                {c:"Hardware Synthesizers", n:"Make Noise Strega", d:"An experimental desktop synth for slow, decaying, metallic soundscapes."},
+                {c:"Hardware Synthesizers", n:"Dreadbox Typhon", d:"A compact mono synth with lush digital effects."},
+                {c:"Hardware Synthesizers", n:"Dreadbox Nymphes", d:"A tiny 6-voice analog poly-synth module; delivers Juno-like chords."},
+                {c:"Hardware Synthesizers", n:"Teenage Engineering OP-1 Field", d:"A portable design workstation; combines synthesis, sampling, and tape recording."},
+                {c:"Hardware Synthesizers", n:"Teenage Engineering OP-Z", d:"A multimedia sequencer synth; sequences audio, lights, and visuals."},
+                {c:"Hardware Synthesizers", n:"Casio CZ-101", d:"A vintage Phase Distortion synth; known for plucky 8-bit digital envelopes."},
+                {c:"Hardware Synthesizers", n:"Ensoniq ESQ-1", d:"A vintage hybrid synth; digital waveforms with analog filters for lo-fi grit."},
+                {c:"Hardware Synthesizers", n:"Kurzweil K2700", d:"A deep workstation using V.A.S.T. synthesis; incredible orchestral and acoustic emulations."},
+                {c:"Hardware Synthesizers", n:"Mellotron M4000D", d:"A digital version of the tape-replay keyboard; plays flute, strings, and choir tape sounds."},
+                {c:"Hardware Synthesizers", n:"Rhodes MK8", d:"The modern electromechanical tine piano; the authentic sound of 70s soul and jazz."},
+
+                // 2. Hardware MIDI Keyboards & Controllers
+                {c:"Hardware MIDI Controllers", n:"Akai MPK Mini MK3", d:"A compact 25-key controller with joystick and pads; the backpack studio standard."},
+                {c:"Hardware MIDI Controllers", n:"Akai MPK249 / MPK261", d:"Pro controllers with RGB pads and faders; deep DAW integration."},
+                {c:"Hardware MIDI Controllers", n:"Akai APC Key 25", d:"A controller with a clip-launch matrix specifically for Ableton Live."},
+                {c:"Hardware MIDI Controllers", n:"Native Instruments Komplete Kontrol S-Series", d:"Premium controllers with screens; deep integration with NKS plugins."},
+                {c:"Hardware MIDI Controllers", n:"Native Instruments Komplete Kontrol A-Series / M32", d:"Entry-level controllers for NI software."},
+                {c:"Hardware MIDI Controllers", n:"Arturia KeyStep 37", d:"A compact controller with a sequencer and Chord mode; controls hardware via CV/Gate."},
+                {c:"Hardware MIDI Controllers", n:"Arturia KeyStep Pro", d:"A 4-track sequencer controller; the brain for hardware setups."},
+                {c:"Hardware MIDI Controllers", n:"Arturia KeyLab Essential / MkII", d:"Versatile controllers with faders/knobs; mapped instantly to Analog Lab."},
+                {c:"Hardware MIDI Controllers", n:"Novation Launchkey (Mini/25/37/49/61)", d:"The definitive controller for Ableton Live; features clip launching pads."},
+                {c:"Hardware MIDI Controllers", n:"Novation SL MkIII", d:"A hardware-focused controller with a built-in sequencer and CV outs."},
+                {c:"Hardware MIDI Controllers", n:"Novation FLkey", d:"The first dedicated controller for FL Studio; controls the Channel Rack and Mixer."},
+                {c:"Hardware MIDI Controllers", n:"M-Audio Keystation", d:"A simple, no-frills controller for playing keys."},
+                {c:"Hardware MIDI Controllers", n:"M-Audio Oxygen Pro", d:"Feature-rich controller with Smart Chord and Scale modes."},
+                {c:"Hardware MIDI Controllers", n:"M-Audio Hammer 88", d:"A fully weighted controller; realistic piano feel for a low price."},
+                {c:"Hardware MIDI Controllers", n:"Nektar Impact LX+", d:"Affordable controller with deep integration for Reason, Cubase, and Bitwig."},
+                {c:"Hardware MIDI Controllers", n:"Nektar Panorama", d:"A luxury controller with motorized faders for Logic and Reason."},
+                {c:"Hardware MIDI Controllers", n:"Roli Seaboard Rise 2", d:"An MPE controller with a continuous silicone surface for expressive playing."},
+                {c:"Hardware MIDI Controllers", n:"Expressive E Osmose", d:"A standalone synth/controller with 3D gesture control on every key."},
+                {c:"Hardware MIDI Controllers", n:"Roger Linn LinnStrument", d:"A grid-based MPE controller; arranges notes like a guitar."},
+                {c:"Hardware MIDI Controllers", n:"Ableton Push 3 (Controller)", d:"A grid instrument for Ableton Live; MPE pads for drumming and melody."},
+                {c:"Hardware MIDI Controllers", n:"Studiologic SL88 Grand", d:"A master controller with real wooden keys and graded hammer action."},
+                {c:"Hardware MIDI Controllers", n:"Kawai VPC1", d:"The 'Virtual Piano Controller'; widely considered the most realistic piano action available."},
+                {c:"Hardware MIDI Controllers", n:"Alesis V / VI Series", d:"Affordable controllers with flat-front keys and pads."},
+                {c:"Hardware MIDI Controllers", n:"Keith McMillen QuNexus", d:"A spill-proof, indestructible smart-sensor keyboard."},
+                {c:"Hardware MIDI Controllers", n:"Doepfer A-100 Keyboard", d:"A keyboard built into a Eurorack case for modular users."},
+
+                // 3. Hardware Beatmaking
+                {c:"Hardware Beatmaking", n:"Akai MPC X", d:"Flagship standalone production center; 10-inch touch screen and 16 Q-Link knobs."},
+                {c:"Hardware Beatmaking", n:"Akai MPC Live II", d:"Battery-powered standalone MPC with built-in speakers."},
+                {c:"Hardware Beatmaking", n:"Akai MPC One+", d:"Compact standalone MPC with CV connections."},
+                {c:"Hardware Beatmaking", n:"Akai MPC 3000", d:"Vintage legend; known for its specific swing and punchy sound."},
+                {c:"Hardware Beatmaking", n:"Akai MPC 2000XL", d:"Vintage icon; defined the sound of 90s/00s Hip Hop."},
+                {c:"Hardware Beatmaking", n:"Akai Force", d:"Standalone clip-launcher; essentially 'Ableton in a box.'"},
+                {c:"Hardware Beatmaking", n:"Roland TR-808", d:"The most famous analog drum machine; deep bass kicks and snappy snares."},
+                {c:"Hardware Beatmaking", n:"Roland TR-909", d:"Hybrid drum machine; punchy techno kicks and sampled hats."},
+                {c:"Hardware Beatmaking", n:"Roland TR-8S", d:"Modern performance drum machine; models classic kits and loads samples."},
+                {c:"Hardware Beatmaking", n:"Roland TR-6S", d:"Compact, portable version of the TR-8S."},
+                {c:"Hardware Beatmaking", n:"Roland SP-404MKII", d:"Performance sampler; king of Lo-Fi beats and live FX."},
+                {c:"Hardware Beatmaking", n:"Roland SP-303", d:"Vintage sampler; famous for its 'Vinyl Sim' compression (J Dilla/Madlib)."},
+                {c:"Hardware Beatmaking", n:"Native Instruments Maschine+", d:"Standalone groovebox version of the Maschine software."},
+                {c:"Hardware Beatmaking", n:"Native Instruments Maschine MK3", d:"Hybrid controller; requires a computer but offers hardware workflow."},
+                {c:"Hardware Beatmaking", n:"Elektron Digitakt", d:"Digital drum computer; famous for parameter locking and sample manipulation."},
+                {c:"Hardware Beatmaking", n:"Elektron Octatrack MKII", d:"Performance sampler and looper; a powerful live mixer."},
+                {c:"Hardware Beatmaking", n:"Elektron Analog Rytm MKII", d:"Analog drum machine with digital sample layering."},
+                {c:"Hardware Beatmaking", n:"Elektron Model:Samples", d:"Entry-level knob-per-function sample player."},
+                {c:"Hardware Beatmaking", n:"Elektron Model:Cycles", d:"FM-based groovebox for metallic drums."},
+                {c:"Hardware Beatmaking", n:"Korg Volca Beats", d:"Tiny analog drum machine with ribbon sequencer."},
+                {c:"Hardware Beatmaking", n:"Korg Volca Sample 2", d:"Digital sample sequencer; allows loading custom sounds."},
+                {c:"Hardware Beatmaking", n:"Korg Volca Drum", d:"Physical modeling drum synth; creates weird resonators and metallic hits."},
+                {c:"Hardware Beatmaking", n:"Korg Electribe 2", d:"Pattern-based production station with X/Y pad."},
+                {c:"Hardware Beatmaking", n:"Behringer RD-8 MKII", d:"Analog clone of the TR-808."},
+                {c:"Hardware Beatmaking", n:"Behringer RD-9", d:"Analog clone of the TR-909."},
+                {c:"Hardware Beatmaking", n:"Arturia DrumBrute Impact", d:"Analog drum machine with a 'Color' distortion circuit."},
+                {c:"Hardware Beatmaking", n:"Teenage Engineering EP-133 K.O. II", d:"Calculator-sized sampler; fast, punch-in effects workflow."},
+                {c:"Hardware Beatmaking", n:"Teenage Engineering PO-33 K.O!", d:"Pocket-sized sampler with built-in mic."},
+                {c:"Hardware Beatmaking", n:"Teenage Engineering PO-12 Rhythm", d:"Pocket-sized drum synthesizer."},
+                {c:"Hardware Beatmaking", n:"LinnDrum (LM-2)", d:"Vintage drum machine; defined 80s pop (Prince, MJ)."},
+                {c:"Hardware Beatmaking", n:"E-mu SP-1200", d:"Vintage 12-bit sampler; 'The Holy Grail' of Golden Era Hip Hop."},
+                {c:"Hardware Beatmaking", n:"Alesis SR-16", d:"Classic drum machine; widely used by songwriters for realistic backing."},
+                {c:"Hardware Beatmaking", n:"Pioneer DJ Toraiz SP-16", d:"Pro sampler with Dave Smith analog filters."},
+                {c:"Hardware Beatmaking", n:"Polyend Tracker+", d:"Hardware based on the vertical 'tracker' software interface."},
+                {c:"Hardware Beatmaking", n:"Polyend Play+", d:"Sample groovebox focused on algorithmic randomization."},
+                {c:"Hardware Beatmaking", n:"1010music Blackbox", d:"Compact touchscreen sampler for streaming long clips."},
+                {c:"Hardware Beatmaking", n:"Erica Synths Perkons HD-01", d:"Rhythm synthesizer with aggressive analog filters."},
+                {c:"Hardware Beatmaking", n:"Erica Synths LXR-02", d:"Digital drum synth; harsh, industrial textures."},
+                {c:"Hardware Beatmaking", n:"Soma Laboratory Pulsar-23", d:"Organismic semi-modular drum machine; uses alligator clips."},
+                {c:"Hardware Beatmaking", n:"Vermona DRM1 MKIV", d:"True analog drum synth with one knob per function; no menus."},
+                {c:"Hardware Beatmaking", n:"Jomox Alpha Base", d:"Hybrid drum machine with a massive real analog kick circuit."},
+                {c:"Hardware Beatmaking", n:"MFB Tanzbär", d:"Cult classic analog drum machine; tiny box, huge sound."},
+                {c:"Hardware Beatmaking", n:"Novation Circuit Tracks", d:"Battery-powered groovebox with synth and drum tracks."},
+                {c:"Hardware Beatmaking", n:"Yamaha FGDP-50", d:"Dedicated finger-drumming pad controller."},
+
+                // 4. Digital Audio Workstations (DAWs)
+                {c:"Digital Audio Workstations", n:"Ableton Live", d:"The industry standard for electronic music and live performance; famous for its 'Session View' loop workflow."},
+                {c:"Digital Audio Workstations", n:"FL Studio", d:"The most popular DAW for beatmaking (Trap, Hip Hop, EDM); known for its fast Step Sequencer and Piano Roll."},
+                {c:"Digital Audio Workstations", n:"Logic Pro", d:"Apple’s flagship DAW; incredible value with massive built-in sound libraries and 'Drummer' AI."},
+                {c:"Digital Audio Workstations", n:"Avid Pro Tools", d:"The industry standard for professional recording studios, editing, and mixing audio."},
+                {c:"Digital Audio Workstations", n:"Steinberg Cubase", d:"A powerhouse for MIDI composition and film scoring; advanced chord tracks and editing."},
+                {c:"Digital Audio Workstations", n:"PreSonus Studio One", d:"A modern DAW with a drag-and-drop workflow and integrated mastering suite."},
+                {c:"Digital Audio Workstations", n:"Propellerhead Reason", d:"Functions as a virtual rack of hardware; famous for its modular cabling workflow."},
+                {c:"Digital Audio Workstations", n:"Bitwig Studio", d:"A modular DAW created by ex-Ableton developers; excellent for modulation and sound design."},
+                {c:"Digital Audio Workstations", n:"Cockos Reaper", d:"Highly efficient, customizable, and affordable DAW; beloved by engineers for stability."},
+                {c:"Digital Audio Workstations", n:"GarageBand", d:"Free entry-level DAW for Mac; streamlined version of Logic Pro."},
+                {c:"Digital Audio Workstations", n:"Maschine 2 Software", d:"The software companion to NI Maschine hardware; pattern-based groove production."},
+                {c:"Digital Audio Workstations", n:"MPC 2 Software", d:"The DAW environment for Akai MPCs; brings the MPC workflow to the computer."},
+                {c:"Digital Audio Workstations", n:"Serato Studio", d:"A beatmaking DAW designed for DJs; fast workflow for chopping samples and matching keys."},
+
+                // 5. Software Synthesizers (VST Instruments)
+                {c:"Software Synthesizers", n:"Xfer Serum", d:"The standard Wavetable synth; visual interface makes it essential for modern Dubstep and Bass music."},
+                {c:"Software Synthesizers", n:"Spectrasonics Omnisphere 2", d:"A massive 'Power Synth'; combines deep sampling with synthesis for cinematic sounds."},
+                {c:"Software Synthesizers", n:"Spectrasonics Keyscape", d:"The world's largest selection of collector keyboards (pianos, rhodes, clavs) deeply sampled."},
+                {c:"Software Synthesizers", n:"Spectrasonics Trilian", d:"The definitive bass module; acoustic, electric, and synth bass versatility."},
+                {c:"Software Synthesizers", n:"Native Instruments Massive X", d:"The successor to Massive; a complex wavetable synth for sound designers."},
+                {c:"Software Synthesizers", n:"Native Instruments Kontakt", d:"The industry-standard sampler platform; hosts huge orchestral libraries (Spitfire, Cinesamples)."},
+                {c:"Software Synthesizers", n:"Native Instruments Reaktor", d:"A modular sound design environment; allows users to build their own synths."},
+                {c:"Software Synthesizers", n:"Arturia V Collection", d:"A bundle of hyper-realistic emulations of classic analog synths (Jupiter-8, MiniMoog, CS-80)."},
+                {c:"Software Synthesizers", n:"Arturia Pigments", d:"A modern 'Polychrome' synth; mixes wavetable, granular, harmonic, and analog engines."},
+                {c:"Software Synthesizers", n:"u-he Diva", d:"'Dinosaur Impersonating Virtual Analogue'; widely considered the most realistic sounding analog soft-synth."},
+                {c:"Software Synthesizers", n:"u-he Repro", d:"A component-level emulation of the Prophet-5 and Pro-One."},
+                {c:"Software Synthesizers", n:"u-he Zebra 2", d:"A semi-modular wireless synth; famous for its use in Hans Zimmer's film scores."},
+                {c:"Software Synthesizers", n:"LennarDigital Sylenth1", d:"A classic virtual analog synth; simple, low-CPU, and legendary for EDM leads."},
+                {c:"Software Synthesizers", n:"Vital", d:"A spectral warping wavetable synth; powerful free alternative to Serum."},
+                {c:"Software Synthesizers", n:"Kilohearts Phase Plant", d:"A semi-modular sound design playground; allows for unlimited stacking of generators."},
+                {c:"Software Synthesizers", n:"reFX Nexus 4", d:"A 'Rompler' (ROM Sampler); provides instant, radio-ready sounds without complex tweaking."},
+                {c:"Software Synthesizers", n:"Synapse Audio Dune 3", d:"Renowned for its high-quality unison sound and lush pads."},
+                {c:"Software Synthesizers", n:"UVI Falcon", d:"An incredibly deep hybrid instrument; combines almost every synthesis type imaginable."},
+                {c:"Software Synthesizers", n:"Roland Cloud", d:"Subscription service providing authentic plugin versions of all legendary Roland gear (Juno, Jupiter, TR-808)."},
+                {c:"Software Synthesizers", n:"Output Arcade", d:"A loop-based synthesizer; playable loops that can be pitched and manipulated in real-time."},
+                {c:"Software Synthesizers", n:"Spitfire Audio LABS", d:"A series of free, high-quality sampled instruments (Soft Piano, Strings)."},
+
+                // 6. Software Beatmaking & Drum Plugins
+                {c:"Software Beatmaking & Drum Plugins", n:"Native Instruments Battery 4", d:"A dedicated drum sampler; fast workflow for layering drums and triggering samples."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Toontrack Superior Drummer 3", d:"The ultimate acoustic drum studio; massive raw sample libraries and mixer."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Toontrack EZdrummer 3", d:"A songwriting-focused drum tool; 'Tap 2 Find' feature helps non-drummers create beats."},
+                {c:"Software Beatmaking & Drum Plugins", n:"XLN Audio Addictive Drums 2", d:"A lightweight, great-sounding acoustic drum kit plugin; instant mix-ready presets."},
+                {c:"Software Beatmaking & Drum Plugins", n:"XLN Audio XO", d:"A beatmaking tool that visually organizes your drum samples into a 'galaxy' of similar sounds."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Algonaut Atlas 2", d:"Similar to XO; uses AI to organize sample maps and generate kits instantly."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Steven Slate Drums 5 (SSD5)", d:"Punchy, mix-ready rock and metal drum samples."},
+                {c:"Software Beatmaking & Drum Plugins", n:"FXpansion Geist 2", d:"A deep sampling drum machine environment (legacy but powerful)."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Serato Sample", d:"The industry standard plugin for sampling; incredible time-stretching and key-shifting algorithms."},
+                {c:"Software Beatmaking & Drum Plugins", n:"D16 Group Nepheton", d:"A hyper-realistic emulation of the TR-808 drum machine."},
+                {c:"Software Beatmaking & Drum Plugins", n:"D16 Group Drumazon", d:"A hyper-realistic emulation of the TR-909 drum machine."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Sugar Bytes DrumComputer", d:"A synthetic drum machine; generates unique sounds using resonators and wavetables."},
+                {c:"Software Beatmaking & Drum Plugins", n:"Soundtoys Decapitator", d:"(Effect) While not a drum machine, this saturation plugin is essential for making software drums knock."}
+            ],
+            
+            filterResults: function() {
+                const input = document.getElementById('keyboard-search-input').value.toLowerCase();
+                const cat = document.getElementById('keyboard-cat-select').value;
+                const container = document.getElementById('keyboard-results');
+                const countDisplay = document.getElementById('keyboard-count-display');
+
+                container.innerHTML = '';
+
+                let count = 0;
+                this.database.forEach(item => {
+                    // Category/Brand Filter
+                    if (cat !== 'All' && item.c !== cat) return;
+
+                    // Text Search
+                    const matchName = item.n.toLowerCase().includes(input);
+                    const matchDesc = item.d.toLowerCase().includes(input);
+                    const matchCat = item.c.toLowerCase().includes(input);
+
+                    if (matchName || matchDesc || matchCat) {
+                        const card = document.createElement('div');
+                        card.className = 'equip-card';
+                        card.innerHTML = 
+                            `<div class="e-cat">${item.c}</div>
+                            <div class="e-name">${item.n}</div>
+                            <div class="e-desc">${item.d}</div>`
+                        ;
+                        container.appendChild(card);
+                        count++;
+                    }
+                });
+
+                countDisplay.innerText = `Showing ${count} Items`;
+
+                if (count === 0) {
+                    container.innerHTML = `<div class="empty-state">No equipment found matching your criteria.</div>`;
+                }
+            },
+
+            populateCategories: function() {
+                const categories = [...new Set(this.database.map(item => item.c))];
+                const select = document.getElementById('keyboard-cat-select');
+                select.length = 1; // Clear old options
+                categories.sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.innerText = cat;
+                    select.appendChild(option);
+                });
+            },
+
+            init: function() {
+                this.populateCategories();
+                this.filterResults();
+            }
+        };
+
+        // Initialize when the DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            window.keyboardDb.init();
+        });
+    </script>
+</div>
